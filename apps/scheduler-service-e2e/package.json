@@ -1,0 +1,27 @@
+{
+  "name": "@org/scheduler-service-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "name": "scheduler-service-e2e",
+    "implicitDependencies": [
+      "scheduler-service"
+    ],
+    "targets": {
+      "e2e": {
+        "executor": "@nx/jest:jest",
+        "outputs": [
+          "{projectRoot}/test-output/jest/coverage"
+        ],
+        "options": {
+          "jestConfig": "apps/scheduler-service-e2e/jest.config.cts",
+          "passWithNoTests": true
+        },
+        "dependsOn": [
+          "scheduler-service:build",
+          "scheduler-service:serve"
+        ]
+      }
+    }
+  }
+}

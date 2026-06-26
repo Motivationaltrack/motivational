@@ -1,0 +1,27 @@
+{
+  "name": "@org/call-engine-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "name": "call-engine-e2e",
+    "implicitDependencies": [
+      "call-engine"
+    ],
+    "targets": {
+      "e2e": {
+        "executor": "@nx/jest:jest",
+        "outputs": [
+          "{projectRoot}/test-output/jest/coverage"
+        ],
+        "options": {
+          "jestConfig": "apps/call-engine-e2e/jest.config.cts",
+          "passWithNoTests": true
+        },
+        "dependsOn": [
+          "call-engine:build",
+          "call-engine:serve"
+        ]
+      }
+    }
+  }
+}
