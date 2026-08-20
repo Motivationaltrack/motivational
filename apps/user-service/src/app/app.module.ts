@@ -1,9 +1,20 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { DatabaseModule, entities } from '@org/database';
+import { RedisModule } from '@org/redis';
+import { LoggerModule } from '@org/logger';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
 @Module({
-  imports: [],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    DatabaseModule,
+    TypeOrmModule.forFeature(entities),
+    RedisModule,
+    LoggerModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
