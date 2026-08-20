@@ -2,7 +2,19 @@
   "name": "@org/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "dev:infra": "docker compose up -d",
+    "dev:infra:down": "docker compose down",
+    "dev": "nx run-many -t serve",
+    "build": "nx run-many -t build",
+    "test": "nx run-many -t test",
+    "lint": "nx run-many -t lint",
+    "typecheck": "nx run-many -t typecheck",
+    "migration:generate": "TS_NODE_PROJECT=libs/database/tsconfig.lib.json typeorm-ts-node-commonjs migration:generate -d libs/database/src/lib/data-source.ts",
+    "migration:run": "TS_NODE_PROJECT=libs/database/tsconfig.lib.json typeorm-ts-node-commonjs migration:run -d libs/database/src/lib/data-source.ts",
+    "migration:revert": "TS_NODE_PROJECT=libs/database/tsconfig.lib.json typeorm-ts-node-commonjs migration:revert -d libs/database/src/lib/data-source.ts",
+    "seed": "TS_NODE_PROJECT=libs/database/tsconfig.lib.json ts-node -T libs/database/src/lib/seed.ts"
+  },
   "private": true,
   "devDependencies": {
     "@eslint/js": "^9.8.0",
@@ -29,6 +41,7 @@
     "jest-util": "~30.3.0",
     "nx": "22.7.5",
     "prettier": "^3.8.1",
+    "swc-loader": "^0.2.7",
     "ts-jest": "^29.4.0",
     "ts-node": "^10.9.2",
     "tslib": "^2.3.0",
@@ -38,10 +51,6 @@
   },
   "workspaces": [
     "packages/*",
-    "apps",
-    "apps-e2e",
-    "api-gateway",
-    "api-gateway-e2e",
     "apps/*",
     "libs/*"
   ],
