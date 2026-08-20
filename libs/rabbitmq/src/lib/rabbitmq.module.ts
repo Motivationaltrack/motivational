@@ -1,8 +1,30 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { RabbitMQModule as GolevelupRabbitMQModule } from '@golevelup/nestjs-rabbitmq';
+import { EXCHANGES, EXCHANGE_TYPES } from './rabbitmq.constants';
 
+/**
+ * Declares the exchange topology centrally; individual services declare their
+ * own queues/bindings via `@RabbitSubscribe` at the consumer site (golevelup's
+ * decentralized-consumer pattern) using the queue name constants from
+ * `rabbitmq.constants.ts` — never a hardcoded string.
+ */
 @Module({
-  controllers: [],
-  providers: [],
-  exports: [],
+  imports: [
+    ConfigModule,
+    GolevelupRabbitMQModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        uri: config.get<string>('RABBITMQ_URI', 'amqp://admin:admin@localhost:5672'),
+        exchanges: Object.values(EXCHANGES).map((name) => ({
+          name,
+          type: EXCHANGE_TYPES[name],
+        })),
+        connectionInitOptions: { wait: false },
+      }),
+    }),
+  ],
+  exports: [GolevelupRabbitMQModule],
 })
 export class RabbitmqModule {}

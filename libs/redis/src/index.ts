@@ -1,1 +1,4 @@
 export * from './lib/redis.module';
+export * from './lib/redis.service';
+export * from './lib/redis-keys';
+export * from './lib/redis.constants';

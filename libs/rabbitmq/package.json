@@ -13,7 +13,19 @@
     "./package.json": "./package.json"
   },
   "nx": {
-    "name": "rabbitmq"
+    "name": "rabbitmq",
+    "targets": {
+      "test": {
+        "options": {
+          "passWithNoTests": true
+        }
+      }
+    }
   },
-  "dependencies": {}
+  "dependencies": {
+    "@golevelup/nestjs-rabbitmq": "^9.0.2",
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/config": "^4.0.4",
+    "amqplib": "^2.0.1"
+  }
 }
