@@ -6,3 +6,7 @@ export * from './lib/interfaces';
 export * from './lib/events';
 export * from './lib/decorators';
 export * from './lib/guards';
+export * from './lib/http';
+export * from './lib/config';
+export * from './lib/bootstrap';
+export * from './lib/auth';

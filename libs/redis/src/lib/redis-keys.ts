@@ -6,14 +6,23 @@
 export const RedisKeys = {
   session: (userId: string) => `session:${userId}`,
   otp: (phone: string) => `otp:${phone}`,
-  rateLimitCall: (userId: string, date: string) => `rate_limit:call:${userId}:${date}`,
+  rateLimitCall: (userId: string, date: string) =>
+    `rate_limit:call:${userId}:${date}`,
   rateLimitOtp: (phone: string) => `rate_limit:otp:${phone}`,
+  /**
+   * Not in the original docx key list — added to enforce OTP verify-attempt
+   * limiting (docs security requirement §21) and cap 6-digit brute-forcing
+   * within the OTP's own validity window. Same TTL as the OTP itself so it
+   * expires alongside it.
+   */
+  otpAttempts: (phone: string) => `otp_attempts:${phone}`,
   habitSchedule: (date: string) => `habit_schedule:${date}`,
   streakCache: (habitId: string) => `streak_cache:${habitId}`,
   userProfile: (userId: string) => `user_profile:${userId}`,
   adminSession: (adminId: string) => `admin_session:${adminId}`,
   /** Idempotency guard: prevents a scheduler restart from re-publishing `habit.missed` for the same day. */
-  missedFired: (habitId: string, date: string) => `missed_fired:${habitId}:${date}`,
+  missedFired: (habitId: string, date: string) =>
+    `missed_fired:${habitId}:${date}`,
 } as const;
 
 export const RedisTtlSeconds = {
@@ -21,6 +30,7 @@ export const RedisTtlSeconds = {
   OTP: 5 * 60,
   RATE_LIMIT_CALL: 24 * 60 * 60,
   RATE_LIMIT_OTP: 10 * 60,
+  OTP_ATTEMPTS: 5 * 60,
   HABIT_SCHEDULE: 48 * 60 * 60,
   STREAK_CACHE: 60 * 60,
   USER_PROFILE: 15 * 60,

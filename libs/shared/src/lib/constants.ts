@@ -31,3 +31,9 @@ export const DEFAULT_TIMEZONE = 'Asia/Kolkata';
 export const DEFAULT_CALL_PROVIDER = 'exotel';
 
 export const API_VERSION_PREFIX = '/api/v1';
+
+/** Max OTP requests per phone within RedisTtlSeconds.RATE_LIMIT_OTP. */
+export const MAX_OTP_REQUESTS_PER_WINDOW = 3;
+/** Max wrong-code attempts per phone before the OTP is invalidated and a new one is required. */
+export const MAX_OTP_VERIFY_ATTEMPTS = 5;
+export const OTP_LENGTH = 6;

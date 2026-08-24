@@ -44,4 +44,12 @@ export class RedisService {
   getClient(): Redis {
     return this.client;
   }
+
+  async ping(): Promise<boolean> {
+    try {
+      return (await this.client.ping()) === 'PONG';
+    } catch {
+      return false;
+    }
+  }
 }
