@@ -1,8 +1,10 @@
 import 'reflect-metadata';
 import { config } from 'dotenv';
+import * as bcrypt from 'bcrypt';
 import { AppDataSource } from './data-source';
 import {
   ActivityLogEntity,
+  AdminUserEntity,
   CallLogEntity,
   GoalEntity,
   HabitEntity,
@@ -40,7 +42,7 @@ async function seed() {
   await AppDataSource.initialize();
 
   await AppDataSource.query(
-    'TRUNCATE TABLE analytics_events, notification_logs, call_logs, activity_logs, habits, goals, subscriptions, notification_preferences, users RESTART IDENTITY CASCADE'
+    'TRUNCATE TABLE analytics_events, notification_logs, call_logs, activity_logs, habits, goals, subscriptions, notification_preferences, users, admin_users RESTART IDENTITY CASCADE',
   );
 
   const userRepo = AppDataSource.getRepository(UserEntity);
@@ -48,14 +50,29 @@ async function seed() {
   const habitRepo = AppDataSource.getRepository(HabitEntity);
   const activityRepo = AppDataSource.getRepository(ActivityLogEntity);
   const callLogRepo = AppDataSource.getRepository(CallLogEntity);
-  const notificationLogRepo = AppDataSource.getRepository(NotificationLogEntity);
+  const notificationLogRepo = AppDataSource.getRepository(
+    NotificationLogEntity,
+  );
   const subscriptionRepo = AppDataSource.getRepository(SubscriptionEntity);
+  const adminRepo = AppDataSource.getRepository(AdminUserEntity);
 
   const daysAgo = (n: number) => {
     const d = new Date();
     d.setDate(d.getDate() - n);
     return d.toISOString().slice(0, 10);
   };
+
+  // --- Admin users (back-office login for the Angular admin app) ---
+  const devAdminPassword =
+    process.env.SEED_ADMIN_PASSWORD ?? 'dev-admin-password';
+  await adminRepo.save(
+    adminRepo.create({
+      email: 'admin@motivation.local',
+      passwordHash: await bcrypt.hash(devAdminPassword, 12),
+      name: 'Dev Admin',
+      role: UserRole.SUPER_ADMIN,
+    }),
+  );
 
   // --- Users ---
   const aisha = await userRepo.save(
@@ -70,7 +87,7 @@ async function seed() {
       maxCallsPerDay: 3,
       whatsappNumber: '+919810000001',
       timezone: 'Asia/Kolkata',
-    })
+    }),
   );
 
   const rahul = await userRepo.save(
@@ -82,7 +99,7 @@ async function seed() {
       role: UserRole.USER,
       callOptIn: false,
       timezone: 'Asia/Kolkata',
-    })
+    }),
   );
 
   // --- Subscription (Aisha, premium) ---
@@ -97,7 +114,7 @@ async function seed() {
       billingCycle: BillingCycle.MONTHLY,
       startsAt: new Date(new Date().setDate(new Date().getDate() - 20)),
       endsAt: new Date(new Date().setDate(new Date().getDate() + 10)),
-    })
+    }),
   );
 
   // --- Goals ---
@@ -110,7 +127,7 @@ async function seed() {
       targetDate: '2027-06-01',
       status: GoalStatus.ACTIVE,
       callPriority: 2,
-    })
+    }),
   );
 
   const fitness = await goalRepo.save(
@@ -122,7 +139,7 @@ async function seed() {
       targetDate: daysAgo(-120),
       status: GoalStatus.ACTIVE,
       callPriority: 4,
-    })
+    }),
   );
 
   // --- Habits ---
@@ -137,7 +154,7 @@ async function seed() {
       currentStreak: 3,
       longestStreak: 9,
       totalCompletions: 24,
-    })
+    }),
   );
 
   const mockTestHabit = await habitRepo.save(
@@ -152,7 +169,7 @@ async function seed() {
       currentStreak: 0,
       longestStreak: 4,
       totalCompletions: 6,
-    })
+    }),
   );
 
   const gymHabit = await habitRepo.save(
@@ -166,7 +183,7 @@ async function seed() {
       currentStreak: 1,
       longestStreak: 12,
       totalCompletions: 31,
-    })
+    }),
   );
 
   // --- Activity logs: last 7 days, mixed done/missed/skipped ---
@@ -189,7 +206,7 @@ async function seed() {
         scheduledDate: daysAgo(i),
         completedAt: status === ActivityStatus.DONE ? new Date() : null,
         notes: status === ActivityStatus.SKIPPED ? 'Travel day' : null,
-      })
+      }),
     );
   }
 
@@ -209,7 +226,7 @@ async function seed() {
         status,
         scheduledDate: daysAgo(i),
         completedAt: status === ActivityStatus.DONE ? new Date() : null,
-      })
+      }),
     );
   }
 
@@ -225,7 +242,7 @@ async function seed() {
       triggeredAt: new Date(new Date().setDate(new Date().getDate() - 5)),
       answeredAt: new Date(new Date().setDate(new Date().getDate() - 5)),
       endedAt: new Date(new Date().setDate(new Date().getDate() - 5)),
-    })
+    }),
   );
 
   await callLogRepo.save(
@@ -236,7 +253,7 @@ async function seed() {
       status: CallStatus.MISSED,
       fallbackSent: true,
       triggeredAt: new Date(new Date().setDate(new Date().getDate() - 2)),
-    })
+    }),
   );
 
   // --- Notification logs ---
@@ -249,7 +266,7 @@ async function seed() {
       title: '⚠ Missed Habit',
       body: 'You missed "Study 4 hours" today. Your streak was 3 days. Get back on track tomorrow!',
       status: NotificationStatus.DELIVERED,
-    })
+    }),
   );
 
   await notificationLogRepo.save(
@@ -258,14 +275,15 @@ async function seed() {
       habitId: mockTestHabit.id,
       channel: NotificationChannel.WHATSAPP,
       type: NotificationType.CALL_FOLLOWUP,
-      body: "Hi Aisha, we tried calling but couldn't reach you. Reply DONE if you completed \"Complete a mock test\" today.",
+      body: 'Hi Aisha, we tried calling but couldn\'t reach you. Reply DONE if you completed "Complete a mock test" today.',
       status: NotificationStatus.SENT,
-    })
+    }),
   );
 
   // eslint-disable-next-line no-console
   console.log('Seed complete:', {
     users: await userRepo.count(),
+    adminUsers: await adminRepo.count(),
     goals: await goalRepo.count(),
     habits: await habitRepo.count(),
     activityLogs: await activityRepo.count(),
