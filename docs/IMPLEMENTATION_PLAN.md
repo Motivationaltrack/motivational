@@ -14,7 +14,11 @@ Output: `docs/ARCHITECTURE_AUDIT.md`, this file.
 
 ---
 
-## Phase 1 — Database + Shared Infrastructure
+## Phase 1 — Database + Shared Infrastructure ✅ DONE
+
+All 11 entities, the initial migration, the seed script, and the `database`/`shared`/`redis`/`rabbitmq`/`logger` libs are in place. Verified against live infra: the migration runs clean, the seed populates, and `GET /health` on user-service counts rows through every entity plus a Redis round-trip.
+
+Two things surfaced during Phase 2 that belong to this layer and are now fixed: service webpack builds had no explicit SWC target (silently downleveling to ES5 and breaking any class extending a native one — see `.swcrc`), and the seed created no `admin_users` row, leaving the admin login path unexercisable.
 
 **Goal:** every service can boot, connect to Postgres/Redis/RabbitMQ, and share typed contracts. No domain logic yet.
 
@@ -32,7 +36,11 @@ Output: `docs/ARCHITECTURE_AUDIT.md`, this file.
 
 **Exit criteria:** `docker compose up` + one service boots and can run a query against every entity; migration runs clean on a fresh DB and matches `schema.sql` structurally.
 
-## Phase 2 — Authentication + Users
+## Phase 2 — Authentication + Users 🔶 IN PROGRESS
+
+**Done:** `auth-service` in full (OTP issue/verify with rate limiting and attempt caps, JWT access/refresh with rotation and replay-revocation, registration folded into verification, admin email+password login), the shared `JwtAuthGuard`/`RolesGuard`/`JwtStrategy`, the response envelope and exception filter, env validation, and 34 unit tests. Verified end-to-end against live Postgres and Redis, including RBAC (403 for a user token on an admin route) and confirmation that no OTP or JWT reaches the logs. Endpoints documented in `docs/API.md`.
+
+**Remaining:** `user-service` domain logic (profile CRUD, `fcm_token` registration, timezone/call-window/notification preferences) — it currently exposes only `/health`; api-gateway routing; login-attempt throttling for the admin password path (OTP paths are already throttled); and the register → login → refresh e2e test.
 
 - `auth-service`: phone+OTP flow (OTP in Redis, 5min TTL, rate-limited per `rate_limit:otp:{phone}`), JWT access tokens, refresh-token rotation (`session:{userId}` in Redis, 30d TTL), password hashing via bcrypt where applicable, admin login (separate credential path using `admin_users`).
 - `user-service`: profile CRUD, device-token (`fcm_token`) registration, timezone/call-window/notification-preference management.
@@ -129,7 +137,7 @@ Output: `docs/ARCHITECTURE_AUDIT.md`, this file.
 ## Phase 13 — AI-Ready Motivation Architecture
 
 - `RuleBasedMotivationEngine` implementing the `MotivationEngine` interface defined in Phase 1 — deterministic tone/channel/message selection from completion history, streak, category, time of day. Returns the `MotivationDecision` shape (message, tone, recommendedChannel, confidence, reasonCodes) from the brief.
-- Policy-engine validation layer that call-engine/notification-service already apply (consent, limits, quiet hours) is proven to also gate this engine's output — i.e. confirm the existing Phase 6/7 policy checks sit *between* the motivation engine and dispatch, not that a new gate needs inventing.
+- Policy-engine validation layer that call-engine/notification-service already apply (consent, limits, quiet hours) is proven to also gate this engine's output — i.e. confirm the existing Phase 6/7 policy checks sit _between_ the motivation engine and dispatch, not that a new gate needs inventing.
 - Explicitly do not implement `AIMotivationEngine` yet (no requirement forces it) — the interface and one working rule-based implementation is the deliverable; swapping in an AI-backed implementation later requires zero changes to call-engine or notification-service.
 
 **Exit criteria:** call-engine/notification-service consume `MotivationEngine` only through the interface (verified by a quick grep — no concrete class references outside the DI wiring).
@@ -151,21 +159,21 @@ Output: `docs/ARCHITECTURE_AUDIT.md`, this file.
 
 ## Documentation Deliverables (written alongside the phase that makes them true, not upfront)
 
-| Doc | Written during |
-|---|---|
-| `ARCHITECTURE_AUDIT.md` | Phase 0 ✅ |
-| `IMPLEMENTATION_PLAN.md` | Phase 0 ✅ (this file) |
-| `DATABASE_AUDIT.md`, `DATABASE.md` | Phase 1 |
-| `ARCHITECTURE.md` | Phase 1, updated through Phase 9 |
-| `EVENT_ARCHITECTURE.md` | Phase 6 |
-| `ACCOUNTABILITY_ENGINE.md` | Phase 6/8 |
-| `API.md` | Phase 2 onward, incrementally |
-| `AI_ARCHITECTURE.md` | Phase 13 |
-| `MOBILE.md` | Phase 10 |
-| `ADMIN.md` | Phase 11 |
-| `SECURITY.md` | Phase 14 |
-| `TESTING.md` | Phase 14 |
-| `DEPLOYMENT.md` | Phase 15 |
+| Doc                                | Written during                                             |
+| ---------------------------------- | ---------------------------------------------------------- |
+| `ARCHITECTURE_AUDIT.md`            | Phase 0 ✅                                                 |
+| `IMPLEMENTATION_PLAN.md`           | Phase 0 ✅ (this file)                                     |
+| `DATABASE_AUDIT.md`, `DATABASE.md` | Phase 1                                                    |
+| `ARCHITECTURE.md`                  | Phase 1, updated through Phase 9                           |
+| `EVENT_ARCHITECTURE.md`            | Phase 6                                                    |
+| `ACCOUNTABILITY_ENGINE.md`         | Phase 6/8                                                  |
+| `API.md`                           | Phase 2 onward, incrementally — started ✅ (auth + health) |
+| `AI_ARCHITECTURE.md`               | Phase 13                                                   |
+| `MOBILE.md`                        | Phase 10                                                   |
+| `ADMIN.md`                         | Phase 11                                                   |
+| `SECURITY.md`                      | Phase 14                                                   |
+| `TESTING.md`                       | Phase 14                                                   |
+| `DEPLOYMENT.md`                    | Phase 15                                                   |
 
 ## How "done" is judged (per phase, and overall)
 
@@ -173,4 +181,6 @@ A phase is not done because code compiles. It's done when: the exit criteria abo
 
 ## Immediate next step
 
-Start Phase 1. It has no product ambiguity — it's mechanical translation of `schema.sql` into entities/migrations plus wiring the already-correct lib boundaries — so it proceeds without further check-ins. Where Phases 2+ hit a genuine product ambiguity not already resolved in the audit, it'll be flagged inline with a recommendation, per the brief's own execution-behavior rule, rather than blocking on it.
+Finish Phase 2: `user-service` domain logic, api-gateway routing, admin login throttling, and the register → login → refresh e2e test. Then Phase 3.
+
+None of that carries product ambiguity — the schema and the auth contracts already settle it — so it proceeds without further check-ins. Where a later phase hits a genuine ambiguity not already resolved in the audit, it'll be flagged inline with a recommendation rather than blocking.
