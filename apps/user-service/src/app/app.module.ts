@@ -4,12 +4,16 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { DatabaseModule, entities } from '@org/database';
 import { RedisModule } from '@org/redis';
 import { LoggerModule } from '@org/logger';
+import { baseEnvValidationSchema } from '@org/shared';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validationSchema: baseEnvValidationSchema,
+    }),
     DatabaseModule,
     TypeOrmModule.forFeature(entities),
     RedisModule,
