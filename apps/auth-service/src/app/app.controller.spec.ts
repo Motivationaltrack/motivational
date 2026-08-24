@@ -1,21 +1,29 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { AppService, HealthReport } from './app.service';
 
 describe('AppController', () => {
   let app: TestingModule;
+  let getHealth: jest.Mock;
 
   beforeAll(async () => {
+    getHealth = jest.fn();
     app = await Test.createTestingModule({
       controllers: [AppController],
-      providers: [AppService],
+      providers: [{ provide: AppService, useValue: { getHealth } }],
     }).compile();
   });
 
-  describe('getData', () => {
-    it('should return "Hello API"', () => {
-      const appController = app.get<AppController>(AppController);
-      expect(appController.getData()).toEqual({ message: 'Hello API' });
-    });
+  it('delegates to AppService.getHealth', async () => {
+    const report: HealthReport = {
+      status: 'ok',
+      service: 'auth-service',
+      database: { connected: true },
+      redis: { connected: true },
+    };
+    getHealth.mockResolvedValue(report);
+
+    const controller = app.get<AppController>(AppController);
+    await expect(controller.getHealth()).resolves.toEqual(report);
   });
 });
