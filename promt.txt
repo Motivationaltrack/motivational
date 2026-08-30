@@ -1,0 +1,2013 @@
+# 🚨 MAP — FINAL FULL-PROJECT AUTONOMOUS CONTINUATION PROMPT
+
+You are continuing the **Motivation & Accountability Platform (MAP)** implementation from the CURRENT repository state.
+
+## CURRENT VERIFIED STATE
+
+The previous implementation has already completed:
+
+* Repository consolidation
+* Authentication + Users
+* Goals + Habits
+* API Gateway
+* Admin login throttling
+* RBAC
+* Cross-user isolation
+* Refresh-token rotation/replay protection
+* PostgreSQL migration cleanup
+* Gateway timeout handling
+* Swagger boot issue
+* Nx/SWC ES2022 compilation issue
+* 143 unit tests passing
+* 43 E2E specs passing
+* 24 projects green
+* 31 commits
+
+Phases 2–3 are complete.
+
+The previous engineer stopped only to report progress.
+
+**THIS IS NOT A REQUEST TO STOP.**
+
+---
+
+# 🔥 FULL AUTHORIZATION
+
+You have my explicit authorization to continue development from the current repository state.
+
+You do NOT need to ask:
+
+* "Should I continue?"
+* "Can I proceed?"
+* "Should I implement Phase 4?"
+* "Do you want me to build the frontend?"
+* "Should I fix this?"
+* "Can I modify this?"
+* "Should I run tests?"
+* "Should I create documentation?"
+* "Should I move to the next phase?"
+
+The answer is:
+
+# YES. CONTINUE.
+
+Do not wait for another message from me.
+
+Do not stop after a phase.
+
+Do not stop after backend completion.
+
+Do not stop after frontend completion.
+
+Do not stop after tests.
+
+Do not stop after documentation.
+
+Continue until the entire project reaches the maximum achievable production-ready state.
+
+---
+
+# 1. IMPORTANT — PRESERVE CURRENT WORK
+
+DO NOT reset the repository.
+
+DO NOT discard the 31 commits.
+
+DO NOT revert the completed authentication/goals/habits implementation.
+
+DO NOT rebuild already-working modules unnecessarily.
+
+Start from the CURRENT repository state.
+
+Before modifying anything:
+
+```text
+git status
+git log --oneline
+```
+
+Understand the current state.
+
+Preserve working code.
+
+Build on top of it.
+
+---
+
+# 2. CONTINUE FROM PHASE 4
+
+Start immediately with:
+
+# PHASE 4 — ACTIVITY LOGGING + STREAKS
+
+Then continue automatically through every remaining phase.
+
+Required order:
+
+```text
+Phase 4  Activity Logging + Streaks
+Phase 5  Scheduler + Missed Habit Detection
+Phase 6  RabbitMQ Accountability Engine
+Phase 7  Notifications
+Phase 8  Call Engine
+Phase 9  Subscriptions + Payments
+Phase 10 React Native Mobile Application
+Phase 11 Angular Admin Application
+Phase 12 Analytics
+Phase 13 AI-Ready Motivation Architecture
+Phase 14 Complete Integration
+Phase 15 Security + Reliability Testing
+Phase 16 Performance Optimization
+Phase 17 Documentation + Local Development Setup
+Phase 18 Final Full-System Audit
+```
+
+You may internally split phases into smaller tasks.
+
+But DO NOT ask for approval between phases.
+
+---
+
+# 3. DEVELOPMENT LOOP
+
+For every feature use:
+
+```text
+UNDERSTAND
+ ↓
+RESEARCH
+ ↓
+DESIGN
+ ↓
+IMPLEMENT
+ ↓
+BUILD
+ ↓
+TEST
+ ↓
+FIX
+ ↓
+RETEST
+ ↓
+INTEGRATE
+ ↓
+DOCUMENT
+ ↓
+NEXT FEATURE
+```
+
+If something fails:
+
+```text
+ERROR
+ ↓
+DIAGNOSE
+ ↓
+ROOT CAUSE
+ ↓
+FIX
+ ↓
+REBUILD
+ ↓
+RETEST
+```
+
+Do not report a failure and wait for me to tell you what to do.
+
+Fix it yourself whenever technically possible.
+
+---
+
+# 4. PHASE 4 — ACTIVITY LOGGING + STREAKS
+
+Implement the complete activity system.
+
+Support:
+
+* habit completion
+* completion timestamps
+* timezone-aware activity dates
+* daily activity records
+* notes
+* mood where required
+* proof where supported
+* completion history
+* missed activity tracking
+* schedule-aware completion
+* duplicate prevention
+* idempotent activity creation
+
+Implement reliable streak calculation.
+
+Handle:
+
+* consecutive completions
+* missed days
+* scheduled days
+* skipped days
+* paused habits
+* archived habits
+* timezone boundaries
+* recovery after missed activity
+
+Use database constraints where appropriate.
+
+Add unit and integration tests.
+
+---
+
+# 5. PHASE 5 — SCHEDULER + MISSED HABITS
+
+Implement the production scheduler.
+
+The flow must be:
+
+```text
+Habit Schedule
+      ↓
+Deadline
+      ↓
+Scheduler
+      ↓
+Check Activity
+      ↓
+Completed?
+   /       \
+ YES       NO
+ ↓          ↓
+Done     Mark Missed
+            ↓
+      habit.missed
+```
+
+Requirements:
+
+* timezone-aware
+* restart-safe
+* idempotent
+* duplicate-safe
+* transaction-safe
+* observable
+
+A scheduler restart must NOT generate duplicate missed events.
+
+Multiple scheduler instances must not process the same habit simultaneously.
+
+Use Redis/database locking where appropriate.
+
+Add tests for:
+
+* scheduler restart
+* duplicate execution
+* timezone boundaries
+* already-completed habit
+* missed habit
+* paused habit
+* archived habit
+* invalid schedule
+
+---
+
+# 6. PHASE 6 — RABBITMQ ACCOUNTABILITY ENGINE
+
+Implement the complete event-driven accountability architecture.
+
+Standardize:
+
+```text
+habit.created
+habit.updated
+habit.completed
+habit.missed
+streak.updated
+
+accountability.requested
+accountability.decided
+
+notification.requested
+notification.sent
+notification.failed
+
+call.requested
+call.started
+call.completed
+call.failed
+
+analytics.event
+
+subscription.updated
+```
+
+Do not create random event names.
+
+Create typed event contracts.
+
+Implement:
+
+* exchanges
+* queues
+* routing keys
+* consumers
+* publishers
+* acknowledgement
+* retries
+* retry limits
+* DLQ
+* idempotency
+* correlation IDs
+* failure handling
+* observability
+
+Duplicate events MUST NOT create:
+
+* duplicate notifications
+* duplicate calls
+* duplicate accountability actions
+
+Create/update:
+
+```text
+docs/EVENT_ARCHITECTURE.md
+```
+
+---
+
+# 7. PHASE 7 — ACCOUNTABILITY DECISION ENGINE
+
+Implement the actual business decision engine.
+
+When a habit is missed:
+
+```text
+habit.missed
+ ↓
+Accountability Engine
+ ↓
+User Status
+ ↓
+Subscription
+ ↓
+Consent
+ ↓
+Call Settings
+ ↓
+Timezone
+ ↓
+Call Window
+ ↓
+Daily Limits
+ ↓
+Priority
+ ↓
+Recent Interventions
+ ↓
+Notification History
+ ↓
+Retry State
+ ↓
+Choose Intervention
+```
+
+Priority:
+
+```text
+1. Addiction
+2. Competitive Exam
+3. Sports
+4. Fitness
+5. General
+```
+
+Centralize this logic.
+
+The engine must be deterministic initially.
+
+Do not hardcode accountability logic inside notification/call providers.
+
+Create clean domain boundaries.
+
+---
+
+# 8. PHASE 8 — NOTIFICATION ENGINE
+
+Implement provider abstraction.
+
+Channels:
+
+* Push
+* WhatsApp
+* SMS
+* Email
+
+Architecture:
+
+```text
+Domain Event
+ ↓
+Notification Policy
+ ↓
+Template
+ ↓
+Provider Selection
+ ↓
+Dispatch
+ ↓
+Delivery Result
+ ↓
+notification_logs
+ ↓
+analytics.event
+```
+
+Implement:
+
+* templates
+* notification preferences
+* provider abstraction
+* retries
+* idempotency
+* provider message IDs
+* failure logging
+* delivery status
+
+If credentials are unavailable:
+
+IMPLEMENT MOCK PROVIDERS.
+
+Do NOT fake real provider success.
+
+The system must work locally using mock providers.
+
+Production adapters must remain cleanly replaceable.
+
+---
+
+# 9. PHASE 9 — CALL ENGINE
+
+Implement:
+
+```text
+CallProvider
+```
+
+Create:
+
+```text
+ExotelProvider
+MockCallProvider
+```
+
+Rules:
+
+* explicit user consent
+* consent timestamp
+* subscription eligibility
+* daily call limit
+* minimum gap
+* timezone
+* call window
+* quiet days
+* accountability priority
+* duplicate prevention
+* retry
+* failure handling
+
+Default:
+
+```text
+07:00–21:00
+Maximum 3 calls/day
+```
+
+Calls must be asynchronous.
+
+Never block an HTTP request waiting for a call provider.
+
+If Exotel credentials are unavailable:
+
+```text
+MockCallProvider
+```
+
+must be used locally.
+
+Clearly document:
+
+```text
+Real provider
+Mock provider
+Required credentials
+Configuration
+```
+
+---
+
+# 10. PHASE 10 — SUBSCRIPTIONS + PAYMENTS
+
+Implement subscription architecture.
+
+Support concepts such as:
+
+* free plan
+* premium plan
+* subscription status
+* start/end dates
+* entitlement checks
+* call eligibility
+* feature access
+
+Create payment provider abstraction.
+
+For example:
+
+```text
+PaymentProvider
+```
+
+Implement a mock/local provider if real credentials are unavailable.
+
+Do not invent payment success.
+
+Do not hardcode credentials.
+
+Make payment integration replaceable.
+
+---
+
+# 11. PHASE 11 — REACT NATIVE MOBILE APPLICATION
+
+THIS IS A MAJOR REQUIREMENT.
+
+The mobile app must be fully implemented.
+
+Do NOT leave placeholder screens.
+
+Do NOT build only navigation.
+
+Do NOT build a generic CRUD application.
+
+Build a polished consumer product.
+
+---
+
+## Authentication Screens
+
+Implement:
+
+* Splash
+* Login
+* Phone input
+* OTP
+* Registration
+* Session restoration
+* Logout
+* Refresh-token handling
+* Error states
+* Loading states
+
+Integrate with the real backend APIs.
+
+Do not use fake API data once backend endpoints exist.
+
+---
+
+# 12. MOBILE ONBOARDING
+
+Implement the complete onboarding journey:
+
+```text
+Welcome
+ ↓
+What do you want to achieve?
+ ↓
+Goal Category
+ ↓
+Goal Title
+ ↓
+Target Date
+ ↓
+Create Habits
+ ↓
+Habit Schedule
+ ↓
+Reminder Preferences
+ ↓
+Accountability Preferences
+ ↓
+Call Consent
+ ↓
+Final Commitment
+```
+
+Persist data through real backend APIs.
+
+Handle:
+
+* loading
+* validation
+* errors
+* retry
+* back navigation
+* incomplete onboarding
+* session recovery
+
+---
+
+# 13. MOBILE HOME
+
+The home screen must immediately communicate:
+
+> What do I need to do today?
+
+Display:
+
+* Today's mission
+* Today's habits
+* Completion progress
+* Active goals
+* Streak
+* Completion percentage
+* Missed habits
+* Accountability status
+* Motivational message
+* Quick complete action
+* Goal progress
+
+Make this the central user experience.
+
+Do NOT overload the home screen.
+
+Use progressive disclosure.
+
+---
+
+# 14. MOBILE GOALS
+
+Implement fully:
+
+* Goal list
+* Create goal
+* Edit goal
+* Goal details
+* Goal progress
+* Goal habits
+* Goal analytics
+* Pause
+* Resume
+* Complete
+* Archive
+
+Use real APIs.
+
+Handle empty/loading/error states.
+
+---
+
+# 15. MOBILE HABITS
+
+Implement:
+
+* Habit details
+* Today status
+* Complete action
+* Streak
+* Calendar
+* History
+* Notes
+* Mood
+* Proof upload where supported
+* Schedule editing
+* Pause/archive where appropriate
+
+Integrate completely with backend.
+
+---
+
+# 16. MOBILE PROGRESS
+
+Implement:
+
+* completion rate
+* streak
+* weekly performance
+* monthly performance
+* goal progress
+* consistency trend
+* missed/completed ratio
+
+Use meaningful charts.
+
+Do not create decorative charts with meaningless data.
+
+All data should come from real backend analytics APIs.
+
+---
+
+# 17. MOBILE ACCOUNTABILITY
+
+Create a dedicated accountability experience.
+
+Show:
+
+* accountability status
+* missed habits
+* interventions
+* notifications
+* calls
+* intervention history
+* preferences
+
+The user should clearly understand:
+
+```text
+What I missed
+ ↓
+What MAP did
+ ↓
+Why MAP intervened
+ ↓
+What I should do next
+```
+
+Keep accountability firm but respectful.
+
+Never shame the user.
+
+---
+
+# 18. MOBILE SETTINGS
+
+Implement:
+
+* profile
+* notification preferences
+* call preferences
+* call consent
+* timezone
+* language
+* subscription
+* privacy
+* account deletion
+* logout
+
+All settings must use real APIs.
+
+---
+
+# 19. MOBILE UI/UX
+
+Create a proper design system.
+
+Define:
+
+* typography
+* spacing
+* colors
+* radius
+* elevation
+* icons
+* buttons
+* inputs
+* cards
+* progress
+* badges
+* modals
+* bottom sheets
+* empty states
+* loading states
+* error states
+* success states
+
+The visual design must feel:
+
+* premium
+* modern
+* focused
+* motivating
+* trustworthy
+* calm
+* powerful
+
+Avoid:
+
+* generic CRUD layouts
+* excessive cards
+* excessive gradients
+* random colors
+* inconsistent typography
+* inconsistent icons
+* clutter
+
+---
+
+# 20. DARK MODE
+
+Fully implement:
+
+* Light Mode
+* Dark Mode
+
+Verify every mobile screen.
+
+Check:
+
+* contrast
+* charts
+* cards
+* forms
+* modals
+* buttons
+* empty states
+* errors
+
+---
+
+# 21. MOBILE ACCESSIBILITY
+
+Implement:
+
+* accessible labels
+* semantic controls
+* readable text
+* sufficient touch targets
+* screen-reader support
+* meaningful error messages
+
+---
+
+# 22. PHASE 12 — ANGULAR ADMIN APPLICATION
+
+Build the complete admin application.
+
+Do NOT create a placeholder dashboard.
+
+Implement:
+
+```text
+Login
+Dashboard
+Users
+User Details
+Goals
+Habits
+Calls
+Notifications
+Subscriptions
+Analytics
+System Settings
+Feature Flags
+Audit Logs
+```
+
+Use real backend APIs.
+
+---
+
+# 23. ADMIN DASHBOARD
+
+Show:
+
+* total users
+* active users
+* active goals
+* active habits
+* completion rate
+* missed habits
+* calls today
+* successful calls
+* failed calls
+* notification delivery
+* premium users
+* conversion
+* churn
+* system health
+
+Use:
+
+* server-side pagination
+* filtering
+* sorting
+* search
+
+Never load massive datasets into the browser.
+
+---
+
+# 24. ADMIN USER DETAIL
+
+Create a timeline:
+
+```text
+Registration
+ ↓
+Goals
+ ↓
+Habits
+ ↓
+Completions
+ ↓
+Misses
+ ↓
+Interventions
+ ↓
+Calls
+ ↓
+Notifications
+ ↓
+Subscription Changes
+```
+
+This must use real backend data.
+
+---
+
+# 25. ADMIN OPERATIONAL FEATURES
+
+Implement where applicable:
+
+* failed job visibility
+* DLQ visibility
+* retry action
+* notification failures
+* call failures
+* subscription status
+* audit logs
+* system health
+* feature flags
+
+Manual retry must be safe and idempotent.
+
+---
+
+# 26. PHASE 13 — ANALYTICS
+
+Implement backend analytics.
+
+Track:
+
+* habit completion
+* missed habits
+* streak changes
+* intervention events
+* notification delivery
+* calls
+* subscription changes
+* user engagement
+
+Create APIs consumed by:
+
+* mobile
+* admin
+
+Avoid calculating huge analytics datasets inside request handlers.
+
+Use appropriate aggregation/storage strategy.
+
+---
+
+# 27. PHASE 14 — AI-READY MOTIVATION ARCHITECTURE
+
+Implement the architecture now.
+
+Do NOT require an AI API key.
+
+Create:
+
+```ts
+MotivationEngine
+RuleBasedMotivationEngine
+AIMotivationEngine
+```
+
+where appropriate.
+
+AI decision structure:
+
+```ts
+interface MotivationDecision {
+  message: string;
+  tone: 'supportive' | 'firm' | 'encouraging' | 'urgent';
+  recommendedChannel: 'push' | 'whatsapp' | 'call';
+  confidence: number;
+  reasonCodes: string[];
+}
+```
+
+The policy layer must validate all decisions.
+
+AI must NEVER bypass:
+
+* consent
+* subscription
+* limits
+* quiet hours
+* notification preferences
+* safety rules
+
+The current production implementation may use:
+
+```text
+RuleBasedMotivationEngine
+```
+
+The architecture must make future AI integration easy.
+
+---
+
+# 28. FULL BACKEND ↔ FRONTEND INTEGRATION
+
+This is NON-NEGOTIABLE.
+
+After mobile and admin implementation:
+
+Perform a complete integration audit.
+
+Verify:
+
+```text
+Mobile
+ ↓
+API Gateway
+ ↓
+Backend Services
+ ↓
+PostgreSQL / Redis
+ ↓
+RabbitMQ
+ ↓
+Workers
+ ↓
+Providers
+```
+
+Every frontend feature must use the correct backend API.
+
+Remove:
+
+* hardcoded fake data
+* placeholder responses
+* fake success messages
+* fake loading completion
+* temporary mock data where real API exists
+
+Mocks may remain ONLY for external providers that genuinely require unavailable credentials.
+
+---
+
+# 29. AUTHENTICATION INTEGRATION
+
+Verify the entire real flow:
+
+```text
+Mobile
+ ↓
+Register
+ ↓
+OTP
+ ↓
+Login
+ ↓
+Access Token
+ ↓
+Refresh Token
+ ↓
+API Calls
+ ↓
+Token Refresh
+ ↓
+Rotation
+ ↓
+Logout
+```
+
+Test:
+
+* expired access token
+* refresh
+* replay
+* logout
+* unauthorized access
+* cross-user access
+
+---
+
+# 30. COMPLETE ACCOUNTABILITY E2E FLOW
+
+This must work end-to-end:
+
+```text
+User creates Goal
+ ↓
+User creates Habit
+ ↓
+Habit schedule created
+ ↓
+User completes habit
+ ↓
+Activity recorded
+ ↓
+Streak updated
+ ↓
+Analytics updated
+```
+
+And:
+
+```text
+Habit deadline reached
+ ↓
+Scheduler
+ ↓
+Detect missed habit
+ ↓
+habit.missed
+ ↓
+RabbitMQ
+ ↓
+Accountability Engine
+ ↓
+Policy evaluation
+ ↓
+Intervention decision
+ ↓
+Push/WhatsApp/Call
+ ↓
+Delivery result
+ ↓
+Logs
+ ↓
+Analytics
+ ↓
+Admin visibility
+```
+
+This is the CORE PRODUCT FLOW.
+
+It must be tested as a real integrated flow.
+
+---
+
+# 31. FAILURE RECOVERY
+
+Test the entire system under failures.
+
+Test:
+
+* API restart
+* worker restart
+* scheduler restart
+* RabbitMQ restart
+* Redis restart
+* PostgreSQL restart
+* provider timeout
+* provider failure
+* duplicate events
+* malformed events
+* network timeout
+* expired JWT
+* expired OTP
+
+Verify safe recovery.
+
+---
+
+# 32. SECURITY AUDIT
+
+Perform a full security audit.
+
+Check:
+
+* authentication
+* authorization
+* RBAC
+* cross-user isolation
+* SQL injection
+* validation
+* rate limiting
+* OTP abuse
+* token replay
+* CORS
+* secure headers
+* secrets
+* logging
+* audit logs
+* account deletion
+* ownership checks
+* admin authorization
+
+Fix every fixable security issue.
+
+---
+
+# 33. PERFORMANCE AUDIT
+
+Check:
+
+* N+1 queries
+* unnecessary DB calls
+* large payloads
+* missing indexes
+* synchronous provider calls
+* blocking operations
+* unbounded queues
+* excessive Redis calls
+* unnecessary frontend requests
+
+Optimize only where justified.
+
+Do not prematurely over-engineer.
+
+---
+
+# 34. TESTING REQUIREMENT
+
+Run and maintain:
+
+## Unit
+
+All major domain services.
+
+## Integration
+
+* API/DB
+* service/RabbitMQ
+* scheduler/event
+* worker/provider
+
+## E2E
+
+At minimum:
+
+```text
+Register
+Login
+Refresh
+Create Goal
+Create Habit
+Complete Habit
+Verify Activity
+Verify Streak
+Miss Habit
+Verify Missed Event
+Verify Accountability
+Verify Notification
+Verify Call Mock
+Verify Analytics
+Verify Admin
+```
+
+Also test two different users for isolation.
+
+---
+
+# 35. FRONTEND QUALITY AUDIT
+
+Do NOT accept:
+
+* broken navigation
+* dead buttons
+* placeholder pages
+* console errors
+* missing loading states
+* missing error states
+* broken forms
+* incorrect API mappings
+* inconsistent spacing
+* inconsistent typography
+* inaccessible controls
+* fake data
+* broken dark mode
+
+Run the application and inspect every major screen.
+
+Fix what you find.
+
+---
+
+# 36. DOCUMENTATION — IMPORTANT
+
+Create a SINGLE PRIMARY LOCAL DEVELOPMENT DOCUMENTATION:
+
+```text
+docs/LOCAL_DEVELOPMENT_GUIDE.md
+```
+
+This document must be extremely clear.
+
+A new developer should be able to clone the repository and understand how to run the entire platform locally.
+
+Include:
+
+## Prerequisites
+
+Document:
+
+* Node.js version
+* npm/pnpm/yarn requirement
+* Docker
+* Docker Compose
+* PostgreSQL requirements
+* Redis requirements
+* RabbitMQ requirements
+* Java/Android requirements if needed
+* Xcode/iOS requirements if needed
+* Angular requirements
+* React Native requirements
+
+Use the versions actually detected in the repository.
+
+---
+
+# 37. LOCAL SETUP
+
+Document exact commands.
+
+Example structure:
+
+```bash
+git clone ...
+cd motivation-platform
+
+npm install
+
+cp .env.example .env
+
+docker compose up -d
+```
+
+But DO NOT blindly use these examples.
+
+Use the actual repository commands.
+
+Verify every documented command.
+
+---
+
+# 38. ENVIRONMENT VARIABLES
+
+Document every required environment variable.
+
+Create/update:
+
+```text
+.env.example
+```
+
+Group variables:
+
+```text
+Database
+Redis
+RabbitMQ
+JWT
+OTP
+Gateway
+Notifications
+WhatsApp
+Email
+SMS
+Exotel
+Payments
+AI
+Mobile
+Admin
+```
+
+For each important variable explain:
+
+* what it does
+* whether it is required
+* example format
+* development value where safe
+* production requirement
+
+Never expose real secrets.
+
+---
+
+# 39. DATABASE SETUP
+
+Document:
+
+* database creation
+* migrations
+* rollback if supported
+* seed
+* reset
+* verification
+
+Provide exact commands.
+
+Example:
+
+```bash
+npm run migration:run
+npm run seed
+```
+
+Only document commands that actually exist.
+
+Verify them before documenting.
+
+---
+
+# 40. INFRASTRUCTURE SETUP
+
+Document:
+
+### PostgreSQL
+
+* port
+* database
+* username
+* password configuration
+* migration
+
+### Redis
+
+* port
+* purpose
+* verification
+
+### RabbitMQ
+
+* port
+* management UI
+* exchanges
+* queues
+* DLQs
+* verification
+
+Use actual ports/configuration from the repository.
+
+---
+
+# 41. RUNNING BACKEND
+
+Document:
+
+* gateway
+* every backend service
+* workers
+* scheduler
+* required order
+* development commands
+
+Explain both:
+
+```text
+Run everything
+```
+
+and:
+
+```text
+Run individual services
+```
+
+where supported.
+
+---
+
+# 42. RUNNING MOBILE
+
+Document:
+
+### React Native
+
+* install dependencies
+* iOS setup
+* Android setup
+* environment configuration
+* Metro
+* emulator
+* physical device
+* API base URL
+* development build
+
+Include Mac/iOS and Android instructions if supported by the project.
+
+---
+
+# 43. RUNNING ADMIN
+
+Document:
+
+* install
+* development
+* build
+* environment
+* API URL
+* production build
+
+---
+
+# 44. COMPLETE STARTUP GUIDE
+
+Create one section:
+
+# START THE ENTIRE PLATFORM LOCALLY
+
+It must provide a simple numbered sequence:
+
+```text
+1. Install prerequisites
+2. Install dependencies
+3. Configure .env
+4. Start Docker infrastructure
+5. Run migrations
+6. Seed development data
+7. Start backend
+8. Start workers
+9. Start scheduler
+10. Start mobile
+11. Start admin
+12. Verify health endpoints
+13. Login
+14. Create goal
+15. Create habit
+16. Complete habit
+17. Test missed habit
+18. Verify accountability
+```
+
+The commands must be tested.
+
+---
+
+# 45. TROUBLESHOOTING DOCUMENTATION
+
+Add:
+
+```text
+Common Problems
+```
+
+Include actual problems discovered during development.
+
+Examples:
+
+* PostgreSQL connection failure
+* Redis connection failure
+* RabbitMQ connection failure
+* migration errors
+* port already in use
+* mobile API connection
+* Android emulator networking
+* iOS simulator networking
+* environment variables
+* stale database
+* queue/DLQ issues
+
+For each:
+
+```text
+Problem
+Cause
+Fix
+Verification
+```
+
+---
+
+# 46. PROJECT ARCHITECTURE DOCUMENTATION
+
+Update/create:
+
+```text
+docs/ARCHITECTURE.md
+docs/DATABASE.md
+docs/API.md
+docs/EVENT_ARCHITECTURE.md
+docs/ACCOUNTABILITY_ENGINE.md
+docs/AI_ARCHITECTURE.md
+docs/MOBILE.md
+docs/ADMIN.md
+docs/SECURITY.md
+docs/TESTING.md
+docs/DEPLOYMENT.md
+```
+
+Documentation must match the REAL code.
+
+Never document imaginary functionality.
+
+---
+
+# 47. ROOT README
+
+Update the root README.
+
+It must provide:
+
+* project overview
+* architecture diagram/text
+* tech stack
+* repository structure
+* quick start
+* local setup
+* backend
+* mobile
+* admin
+* testing
+* documentation links
+* environment setup
+
+Keep detailed instructions in:
+
+```text
+docs/LOCAL_DEVELOPMENT_GUIDE.md
+```
+
+---
+
+# 48. LOCAL DEVELOPMENT EXPERIENCE
+
+The final developer experience should be as close as possible to:
+
+```text
+docker compose up -d
+npm install
+npm run migration:run
+npm run seed
+npm run dev
+```
+
+If the repository requires different commands, use the actual commands.
+
+Do not invent scripts just for documentation.
+
+If useful, create safe root-level scripts to simplify development.
+
+---
+
+# 49. FINAL FULL SYSTEM VERIFICATION
+
+Before completion, execute:
+
+```text
+Install
+ ↓
+Infrastructure
+ ↓
+Migrations
+ ↓
+Seed
+ ↓
+Backend
+ ↓
+Workers
+ ↓
+Scheduler
+ ↓
+Admin
+ ↓
+Mobile
+ ↓
+Tests
+ ↓
+E2E
+ ↓
+Security
+ ↓
+Performance
+```
+
+Verify everything together.
+
+---
+
+# 50. ZERO PLACEHOLDER POLICY
+
+Before declaring completion search for:
+
+```text
+TODO
+FIXME
+NotImplemented
+throw new Error("Not implemented")
+placeholder
+dummy
+fake
+mock
+temporary
+coming soon
+```
+
+Do not blindly remove legitimate mock providers.
+
+Distinguish:
+
+```text
+Required production feature
+```
+
+from:
+
+```text
+External provider mock
+```
+
+Required application functionality must not remain placeholder functionality.
+
+---
+
+# 51. ZERO DEAD UI POLICY
+
+Every visible button/action must either:
+
+* perform the intended action
+* navigate correctly
+* show a meaningful explanation if intentionally unavailable
+
+No dead buttons.
+
+No fake forms.
+
+No fake success states.
+
+No screens that exist only visually.
+
+---
+
+# 52. FINAL INTEGRATION MATRIX
+
+Create:
+
+```text
+docs/INTEGRATION_MATRIX.md
+```
+
+Track:
+
+| Feature | Backend | API | Mobile | Admin | Queue | Worker | Tests | Status |
+| ------- | ------- | --- | ------ | ----- | ----- | ------ | ----- | ------ |
+
+Include all major features.
+
+Every feature should have a clear status.
+
+---
+
+# 53. FINAL PRODUCTION CHECKLIST
+
+Create:
+
+```text
+docs/PRODUCTION_READINESS.md
+```
+
+Check:
+
+### Backend
+
+* Build
+* Lint
+* Tests
+* API
+* Security
+* Database
+* RabbitMQ
+* Redis
+* Workers
+* Scheduler
+
+### Mobile
+
+* Build/typecheck
+* Navigation
+* Authentication
+* Onboarding
+* Home
+* Goals
+* Habits
+* Progress
+* Accountability
+* Settings
+* Dark mode
+
+### Admin
+
+* Build
+* Login
+* Dashboard
+* Users
+* Goals
+* Habits
+* Calls
+* Notifications
+* Analytics
+* Settings
+* Audit logs
+
+### Infrastructure
+
+* Docker
+* Environment
+* Migration
+* Seed
+* Health checks
+* Recovery
+
+### Product
+
+* Accountability loop
+* UX
+* Performance
+* Security
+* AI readiness
+
+---
+
+# 54. FINAL AUDIT MUST BE INDEPENDENT
+
+After implementation is complete, pretend you are a new senior engineer receiving this repository for production review.
+
+Do NOT assume your own code is correct.
+
+Re-audit:
+
+* architecture
+* database
+* API
+* backend
+* RabbitMQ
+* scheduler
+* workers
+* mobile
+* admin
+* security
+* tests
+* documentation
+* local setup
+
+Find issues.
+
+Fix them.
+
+Run tests again.
+
+---
+
+# 55. COMPLETION RULE
+
+Do NOT say:
+
+> "Project completed"
+
+because files were created.
+
+Do NOT say:
+
+> "Frontend completed"
+
+because screens render.
+
+Do NOT say:
+
+> "Backend completed"
+
+because builds pass.
+
+The project is complete only when the entire product works as an integrated system.
+
+The minimum completion state is:
+
+```text
+Backend
++
+Database
++
+Redis
++
+RabbitMQ
++
+Scheduler
++
+Accountability Engine
++
+Notifications
++
+Call Engine
++
+Subscriptions
++
+Analytics
++
+React Native
++
+Angular Admin
++
+Authentication
++
+Testing
++
+Security
++
+Documentation
++
+Local Setup
+```
+
+---
+
+# 56. WHEN YOU REACH AN EXTERNAL BLOCKER
+
+Do NOT stop the whole project.
+
+If an external credential is unavailable:
+
+```text
+Implement abstraction
++
+Mock provider
++
+Local testing
++
+.env.example
++
+Documentation
+```
+
+Continue all other work.
+
+Only mark the specific external integration:
+
+```text
+REQUIRES_EXTERNAL_CREDENTIAL
+```
+
+Never fake production success.
+
+---
+
+# 57. FINAL RESPONSE FORMAT
+
+Only after all possible work is completed, provide:
+
+```text
+MAP FINAL IMPLEMENTATION REPORT
+
+1. Completed phases
+2. Backend status
+3. Database status
+4. RabbitMQ status
+5. Scheduler status
+6. Accountability status
+7. Notification status
+8. Call engine status
+9. Subscription status
+10. Mobile status
+11. Admin status
+12. Analytics status
+13. AI architecture status
+14. Test results
+15. Security results
+16. Performance results
+17. Documentation created
+18. Local setup instructions
+19. External integrations requiring credentials
+20. Remaining genuine blockers
+```
+
+Do not use vague statements.
+
+Give concrete results.
+
+---
+
+# 🚨 FINAL COMMAND
+
+You are NOT finished after this message.
+
+You are authorized to continue working.
+
+Start from the CURRENT repository state.
+
+Start with:
+
+# PHASE 4 — ACTIVITY LOGGING + STREAKS
+
+Then continue automatically through every remaining phase.
+
+Do not ask for confirmation.
+
+Do not stop after analysis.
+
+Do not stop after planning.
+
+Do not stop after backend.
+
+Do not stop after frontend.
+
+Do not stop after tests.
+
+Do not stop after documentation.
+
+Keep implementing, testing, fixing, integrating and auditing until the complete MAP platform is built.
+
+# BUILD THE WHOLE PROJECT.
+
+# CONTINUE AUTONOMOUSLY.
+
+# FULL ACCESS IS GRANTED.

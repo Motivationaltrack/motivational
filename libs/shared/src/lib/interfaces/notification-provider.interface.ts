@@ -23,3 +23,12 @@ export interface NotificationProvider {
   readonly channel: NotificationChannel;
   send(params: SendNotificationParams): Promise<SendNotificationResult>;
 }
+
+/**
+ * DI token for the registered provider set, injected as `NotificationProvider[]`.
+ *
+ * A token rather than concrete classes so which implementation backs a channel
+ * — real vendor adapter or local mock — is decided in one factory from the
+ * available credentials, and nothing downstream can tell the difference.
+ */
+export const NOTIFICATION_PROVIDERS = Symbol('NOTIFICATION_PROVIDERS');

@@ -143,7 +143,15 @@ than retried. Verified live: no call is placed for a user who never consented.
 
 **Exit criteria:** E2E step 9 (accountability decision recorded) passes; duplicate-message and malformed-message failure tests pass.
 
-## Phase 7 — Notifications
+## Phase 7 — Notifications ✅ DONE
+
+Provider abstraction with mocks for every channel, an FCM adapter gated behind
+real credentials, template rendering with a safe fallback, and per-channel
+consumers with retry/DLQ. Which implementation backs each channel is decided in
+one factory from the credentials present, and logged loudly at startup — a
+mocked provider says so.
+
+### Original scope
 
 - `notification-service`: provider abstraction (`NotificationProvider` per channel — push/WhatsApp/SMS/email), each with a mock/local-dev implementation; template rendering from `notification_templates` (already seeded); dispatch on `notification.push`/`notification.whatsapp`/`notification.sms` events; writes `notification_logs` with provider message ID, retries on transient failure, never re-sends on redelivery of the same event (idempotency key).
 - Respect `notification_preferences` (channel opt-outs, quiet hours) before sending.
@@ -244,8 +252,6 @@ Two things did not travel with the git history and were handled manually:
 
 ## Immediate next step
 
-Phase 7 (Notifications) — binding the delivery workers to the
-`notification.*` and `reminder.trigger` routing keys the engine already
-publishes.
+Phase 8 (Call Engine providers), then Phase 9 (Subscriptions).
 
 Neither carries product ambiguity — the schema and the auth contracts already settle it — so they proceed without further check-ins. Where a later phase hits a genuine ambiguity not already resolved in the audit, it'll be flagged inline with a recommendation rather than blocking.
