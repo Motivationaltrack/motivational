@@ -1,21 +1,13 @@
-/**
- * This is not a production server yet!
- * This is only a minimal backend to get started.
- */
-
-import { Logger } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
+import { bootstrapService } from '@org/shared';
 import { AppModule } from './app/app.module';
+import { mountServiceProxies } from './app/proxy';
 
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  const globalPrefix = 'api';
-  app.setGlobalPrefix(globalPrefix);
-  const port = process.env.PORT || 3000;
-  await app.listen(port);
-  Logger.log(
-    `🚀 Application is running on: http://localhost:${port}/${globalPrefix}`,
-  );
-}
-
-bootstrap();
+bootstrapService(AppModule, {
+  serviceName: 'api-gateway',
+  defaultPort: 3000,
+  swaggerDescription:
+    'Single public entry point. Proxies each domain to its owning service; holds no business logic.',
+  // Mounted ahead of the global validation pipe and response interceptor — a
+  // proxied response is already enveloped by the service that produced it.
+  configure: mountServiceProxies,
+});

@@ -12,6 +12,14 @@ export interface BootstrapOptions {
   /** Falls back to process.env.PORT, then this default. */
   defaultPort: number;
   swaggerDescription?: string;
+  /**
+   * Runs after the shared middleware is installed but before `listen`. The
+   * gateway uses it to mount proxy middleware, which has to sit ahead of the
+   * global validation pipe and response interceptor — a proxied response is
+   * already enveloped by the service that produced it and must not be wrapped
+   * a second time.
+   */
+  configure?: (app: NestExpressApplication) => void | Promise<void>;
 }
 
 /**
@@ -37,6 +45,12 @@ export async function bootstrapService(
   );
 
   app.enableCors();
+
+  // Before the global prefix and the pipes/interceptors below: middleware
+  // mounted here terminates the response itself, so Nest's router never sees
+  // the proxied request.
+  await options.configure?.(app);
+
   app.setGlobalPrefix('api/v1');
 
   app.useGlobalPipes(
