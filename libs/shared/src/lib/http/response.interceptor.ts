@@ -29,8 +29,15 @@ export class ResponseInterceptor implements NestInterceptor {
 
     return next.handle().pipe(
       map((data) => {
-        if (isRaw || (data && typeof data === 'object' && 'success' in data)) {
+        if (isRaw) {
           return data;
+        }
+        // An already-shaped envelope (a PaginatedResponse, which carries its own
+        // `success` and `meta`) is passed through rather than double-wrapped —
+        // but still gets the correlation ID, so every non-raw response is
+        // traceable, not just the ones this interceptor builds.
+        if (data && typeof data === 'object' && 'success' in data) {
+          return { ...data, requestId: getCurrentRequestId() };
         }
         const response: ApiSuccessResponse<unknown> = {
           success: true,

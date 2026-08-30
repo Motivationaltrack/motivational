@@ -13,6 +13,8 @@ const REQUIRED_PORTS = [
   { name: 'api-gateway', port: Number(process.env.PORT ?? 3000) },
   { name: 'auth-service', port: Number(process.env.AUTH_SERVICE_PORT ?? 3001) },
   { name: 'user-service', port: Number(process.env.USER_SERVICE_PORT ?? 3002) },
+  { name: 'goal-service', port: Number(process.env.GOAL_SERVICE_PORT ?? 3003) },
+  { name: 'habit-service', port: Number(process.env.HABIT_SERVICE_PORT ?? 3004) },
 ];
 
 module.exports = async function () {

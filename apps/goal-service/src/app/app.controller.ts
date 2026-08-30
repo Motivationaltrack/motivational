@@ -1,12 +1,14 @@
 import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service';
+import { RawResponse } from '@org/shared';
+import { AppService, HealthReport } from './app.service';
 
 @Controller()
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
-  @Get()
-  getData() {
-    return this.appService.getData();
+  @Get('health')
+  @RawResponse()
+  getHealth(): Promise<HealthReport> {
+    return this.appService.getHealth();
   }
 }

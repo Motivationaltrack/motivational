@@ -4,7 +4,13 @@
   "private": true,
   "nx": {
     "name": "api-gateway-e2e",
-    "implicitDependencies": ["api-gateway", "auth-service", "user-service"],
+    "implicitDependencies": [
+      "api-gateway",
+      "auth-service",
+      "user-service",
+      "goal-service",
+      "habit-service"
+    ],
     "targets": {
       "e2e": {
         "executor": "@nx/jest:jest",
@@ -17,7 +23,9 @@
           "api-gateway:build",
           "api-gateway:serve",
           "auth-service:serve",
-          "user-service:serve"
+          "user-service:serve",
+          "goal-service:serve",
+          "habit-service:serve"
         ]
       }
     }

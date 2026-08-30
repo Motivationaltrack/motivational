@@ -226,8 +226,11 @@ describe('auth flow through the gateway', () => {
       expect(res.status).toBe(200);
       expect(res.data.data.upstreams.map((u) => u.name).sort()).toEqual([
         'auth-service',
+        'goal-service',
+        'habit-service',
         'user-service',
       ]);
+      expect(res.data.data.upstreams.every((u) => u.reachable)).toBe(true);
     });
 
     it('rejects an unknown property rather than silently dropping it', async () => {

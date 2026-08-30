@@ -99,7 +99,7 @@ export function mountServiceProxies(app: NestExpressApplication): void {
         proxyTimeout: PROXY_ABORT_MS,
         timeout: PROXY_ABORT_MS,
         on: {
-          proxyReq: (proxyReq, req, res) => {
+          proxyReq: (proxyReq, req) => {
             // Carry the correlation ID across the hop so one request's logs
             // can be followed from the gateway through the service.
             const correlationId = req.headers?.[REQUEST_ID_HEADER];

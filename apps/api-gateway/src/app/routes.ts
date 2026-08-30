@@ -33,4 +33,14 @@ export const SERVICE_ROUTES: ServiceRoute[] = [
     name: 'user-service',
     target: upstream('USER_SERVICE_URL', 3002),
   },
+  {
+    prefix: '/api/v1/goals',
+    name: 'goal-service',
+    target: upstream('GOAL_SERVICE_URL', 3003),
+  },
+  {
+    prefix: '/api/v1/habits',
+    name: 'habit-service',
+    target: upstream('HABIT_SERVICE_URL', 3004),
+  },
 ];
