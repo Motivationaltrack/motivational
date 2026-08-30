@@ -7,6 +7,7 @@ import { baseEnvValidationSchema } from '@org/shared';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AccountabilityModule } from './accountability/accountability.module';
+import { CallsModule } from './calls/calls.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { AccountabilityModule } from './accountability/accountability.module';
     RedisModule,
     LoggerModule,
     AccountabilityModule,
+    CallsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

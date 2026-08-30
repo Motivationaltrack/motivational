@@ -32,3 +32,12 @@ export interface CallProvider {
   readonly providerName: string;
   placeCall(params: PlaceCallParams): Promise<PlaceCallResult>;
 }
+
+/**
+ * DI token for the active call provider.
+ *
+ * Business logic depends on this, never on a concrete vendor class, so which
+ * provider is in use — real telephony or the local mock — is decided in one
+ * factory from the available credentials.
+ */
+export const CALL_PROVIDER = Symbol('CALL_PROVIDER');

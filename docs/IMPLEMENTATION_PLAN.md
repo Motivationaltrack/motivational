@@ -158,7 +158,18 @@ mocked provider says so.
 
 **Exit criteria:** E2E step 10 (notification workflow) passes for the push/WhatsApp fallback path.
 
-## Phase 8 — Call Engine (provider integration layer)
+## Phase 8 — Call Engine (provider integration layer) ✅ DONE
+
+`MockCallProvider` places no call and returns `mock-call-…`, never `ANSWERED` —
+a call this process did not place cannot be known to have been answered.
+`ExotelCallProvider` is written to the documented API but has never reached
+Exotel; no account was available. Eligibility is **re-checked at dispatch**
+against the live row, since decision and dispatch are separated by a queue and
+consent can be withdrawn in between. The status webhook is guarded by a
+constant-time secret comparison, and an unknown call id is ignored rather than
+inserted.
+
+### Original scope
 
 - `ExotelCallProvider` implementing `CallProvider`, gated behind real credentials (`.env`); `MockCallProvider` remains the default for local dev/CI.
 - Exotel status-webhook endpoint updates `call_logs.status`; on missed/failed/busy, publishes the WhatsApp/push fallback event (closing the loop documented in the audit's eligibility gate order).
@@ -252,6 +263,6 @@ Two things did not travel with the git history and were handled manually:
 
 ## Immediate next step
 
-Phase 8 (Call Engine providers), then Phase 9 (Subscriptions).
+Phase 9 (Subscriptions + payment abstraction), then the frontends.
 
 Neither carries product ambiguity — the schema and the auth contracts already settle it — so they proceed without further check-ins. Where a later phase hits a genuine ambiguity not already resolved in the audit, it'll be flagged inline with a recommendation rather than blocking.
