@@ -16,6 +16,13 @@ export const RedisKeys = {
    * expires alongside it.
    */
   otpAttempts: (phone: string) => `otp_attempts:${phone}`,
+  /**
+   * Failed admin password attempts, keyed by email. The OTP paths are throttled
+   * by `rateLimitOtp`; the admin credential path needs its own counter or it is
+   * the one unthrottled way into the system (docs security requirement §21).
+   */
+  rateLimitAdminLogin: (email: string) =>
+    `rate_limit:admin_login:${email.toLowerCase()}`,
   habitSchedule: (date: string) => `habit_schedule:${date}`,
   streakCache: (habitId: string) => `streak_cache:${habitId}`,
   userProfile: (userId: string) => `user_profile:${userId}`,
@@ -31,6 +38,7 @@ export const RedisTtlSeconds = {
   RATE_LIMIT_CALL: 24 * 60 * 60,
   RATE_LIMIT_OTP: 10 * 60,
   OTP_ATTEMPTS: 5 * 60,
+  RATE_LIMIT_ADMIN_LOGIN: 15 * 60,
   HABIT_SCHEDULE: 48 * 60 * 60,
   STREAK_CACHE: 60 * 60,
   USER_PROFILE: 15 * 60,

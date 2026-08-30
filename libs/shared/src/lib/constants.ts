@@ -37,3 +37,9 @@ export const MAX_OTP_REQUESTS_PER_WINDOW = 3;
 /** Max wrong-code attempts per phone before the OTP is invalidated and a new one is required. */
 export const MAX_OTP_VERIFY_ATTEMPTS = 5;
 export const OTP_LENGTH = 6;
+
+/**
+ * Failed admin password attempts allowed per email within
+ * RedisTtlSeconds.RATE_LIMIT_ADMIN_LOGIN before the account is locked out.
+ */
+export const MAX_ADMIN_LOGIN_ATTEMPTS = 5;

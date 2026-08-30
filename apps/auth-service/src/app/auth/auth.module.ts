@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AdminUserEntity, UserEntity } from '@org/database';
+import { AdminUserEntity, AuditModule, UserEntity } from '@org/database';
 import { RedisModule } from '@org/redis';
 import { JwtVerificationModule } from '@org/shared';
 import { AuthController } from './auth.controller';
@@ -15,6 +15,7 @@ import { TokenService } from './token.service';
   imports: [
     TypeOrmModule.forFeature([UserEntity, AdminUserEntity]),
     RedisModule,
+    AuditModule,
     JwtVerificationModule,
     // Secret/expiry are passed per-sign by TokenService (access and refresh
     // tokens use different secrets), so no signOptions default is set here.
