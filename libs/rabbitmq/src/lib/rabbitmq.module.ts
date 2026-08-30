@@ -2,7 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { RabbitMQModule as GolevelupRabbitMQModule } from '@golevelup/nestjs-rabbitmq';
 import { LoggerModule } from '@org/logger';
-import { EXCHANGES, EXCHANGE_TYPES } from './rabbitmq.constants';
+import {
+  DEAD_LETTER_QUEUES,
+  EXCHANGES,
+  EXCHANGE_TYPES,
+} from './rabbitmq.constants';
 import { EventPublisher } from './event-publisher.service';
 
 /**
@@ -23,6 +27,16 @@ import { EventPublisher } from './event-publisher.service';
         exchanges: Object.values(EXCHANGES).map((name) => ({
           name,
           type: EXCHANGE_TYPES[name],
+        })),
+        // Dead-letter queues are declared centrally rather than at a consumer.
+        // A DLQ has no consumer by definition, so nothing would ever declare it
+        // — and a message dead-lettered to a queue that does not exist is
+        // silently dropped by the default exchange, which is the one outcome a
+        // DLQ exists to prevent.
+        queues: Object.values(DEAD_LETTER_QUEUES).map((name) => ({
+          name,
+          createQueueIfNotExists: true,
+          options: { durable: true },
         })),
         connectionInitOptions: { wait: false },
       }),

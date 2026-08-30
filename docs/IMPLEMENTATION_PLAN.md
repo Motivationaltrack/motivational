@@ -91,7 +91,15 @@ stayed ES2022 classes, breaking any app class that extends a lib class. See
 
 **Exit criteria:** E2E steps 3–4 (create goal, create habit) pass.
 
-## Phase 4 — Activity Logging + Streaks
+## Phase 4 — Activity Logging + Streaks ✅ DONE
+
+Streak engine is a pure module (43 tests) that **recomputes from activity rows**
+rather than incrementing counters — incremental updates drift on any backdate,
+undo or replay, and the drift is undetectable. Calendar maths is string-based
+(`YYYY-MM-DD`) so a UTC instant can never land on the wrong local day.
+`skipped` is neutral for streaks; an open deadline is not yet a failure.
+
+### Original scope
 
 - `habit-service` (or a clearly-owned sub-module of it — no new app needed): "complete habit today" endpoint writes `activity_logs` respecting `UNIQUE(habit_id, scheduled_date)` — a double-tap or duplicate request must be idempotent (upsert or conflict-safe), not a 500. Updates `current_streak`/`longest_streak`/`total_completions` transactionally alongside the log write.
 - Streak logic: consecutive-day calculation respecting `frequency`/`custom_days` (a `weekdays` habit's streak isn't broken by a Saturday), reset to 0 on a missed scheduled day.
@@ -100,7 +108,15 @@ stayed ES2022 classes, breaking any app class that extends a lib class. See
 
 **Exit criteria:** E2E steps 5–6 (complete habit, verify streak) pass.
 
-## Phase 5 — Scheduler + Missed-Habit Detection
+## Phase 5 — Scheduler + Missed-Habit Detection ✅ DONE
+
+Idempotency is anchored in Postgres (`INSERT ... ON CONFLICT DO NOTHING` on
+`activity_logs`), not Redis — a Redis-only guard would re-fire everything after
+a cache flush. Redis holds only the tick lock and a publish-recovery marker.
+Each sweep also re-examines the previous local day, so a deadline missed while
+the scheduler was down across midnight is still detected.
+
+### Original scope
 
 - `scheduler-service`: cron evaluation (per-user timezone-aware) of each active habit's `scheduled_time` + `reminder_offset_mins` window; when the deadline passes with no matching `activity_logs` row for that date, mark `missed` and publish `habit.missed`.
 - Idempotency: `missed_fired:{habitId}:{date}` Redis key (documented TTL 24h) checked-and-set atomically before publishing, so a scheduler restart or duplicate cron tick cannot double-publish. This is the mechanism that satisfies the brief's explicit "scheduler restart must not generate duplicate missed events" requirement — treat it as a hard exit criterion, not a nice-to-have.
@@ -109,7 +125,14 @@ stayed ES2022 classes, breaking any app class that extends a lib class. See
 
 **Exit criteria:** E2E steps 7–8 (miss habit, verify missed event) pass; scheduler-restart duplicate test passes.
 
-## Phase 6 — RabbitMQ Accountability Engine
+## Phase 6 — RabbitMQ Accountability Engine ✅ DONE
+
+See `docs/EVENT_ARCHITECTURE.md`. The motivation engine recommends; the policy
+gate authorizes, and can only downgrade — never escalate. Three independent
+idempotency layers. Malformed messages are dead-lettered immediately rather
+than retried. Verified live: no call is placed for a user who never consented.
+
+### Original scope
 
 - Finalize and document exchange/queue/routing-key topology in `docs/EVENT_ARCHITECTURE.md` (from the docx's §3/§7.4/§14.1, resolved per the audit's conflict-resolution note on `habit.missed`).
 - DLQs for every queue that can fail terminally (`habit.missed.dlq`, `call.trigger.dlq`, `notification.push.dlq`, `notification.whatsapp.dlq`, plus adding the two the docx left out: `notification.sms.dlq`, and a policy decision for `reminder.trigger`/`analytics.events` — these are lower-stakes and can retry-then-drop rather than DLQ, documented explicitly rather than left silent).
@@ -221,6 +244,8 @@ Two things did not travel with the git history and were handled manually:
 
 ## Immediate next step
 
-Phase 4 (Activity Logging + Streaks).
+Phase 7 (Notifications) — binding the delivery workers to the
+`notification.*` and `reminder.trigger` routing keys the engine already
+publishes.
 
 Neither carries product ambiguity — the schema and the auth contracts already settle it — so they proceed without further check-ins. Where a later phase hits a genuine ambiguity not already resolved in the audit, it'll be flagged inline with a recommendation rather than blocking.

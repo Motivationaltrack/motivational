@@ -40,3 +40,14 @@ export interface MotivationDecision {
 export interface MotivationEngine {
   decide(context: MotivationDecisionContext): Promise<MotivationDecision> | MotivationDecision;
 }
+
+/**
+ * DI token for the active engine.
+ *
+ * Consumers inject this rather than a concrete class, so swapping
+ * `RuleBasedMotivationEngine` for an AI-backed implementation is a one-line
+ * change in a module — and so a grep for the concrete class name outside its
+ * own module and that wiring returns nothing, which is the check that the
+ * boundary is actually holding.
+ */
+export const MOTIVATION_ENGINE = Symbol('MOTIVATION_ENGINE');
