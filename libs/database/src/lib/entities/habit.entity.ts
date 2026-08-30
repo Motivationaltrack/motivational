@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn,
+  DeleteDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { HabitFrequency } from '@org/shared';
 import { GoalEntity } from './goal.entity';
 import { UserEntity } from './user.entity';
@@ -63,4 +64,8 @@ export class HabitEntity {
   /** Maintained by the `set_updated_at_habits` DB trigger. */
   @Column({ name: 'updated_at', type: 'timestamptz', default: () => 'NOW()', update: false })
   updatedAt!: Date;
+
+  /** Set when the habit is archived. Excluded from finds automatically. */
+  @DeleteDateColumn({ name: 'deleted_at', type: 'timestamptz', nullable: true })
+  deletedAt!: Date | null;
 }

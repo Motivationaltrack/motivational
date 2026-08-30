@@ -7,7 +7,10 @@ import {
   ActivityLogEntity,
   AdminUserEntity,
   AnalyticsEventEntity,
+  AuditLogEntity,
   CallLogEntity,
+  DeviceTokenEntity,
+  FeatureFlagEntity,
   GoalEntity,
   HabitEntity,
   NotificationLogEntity,
@@ -40,6 +43,9 @@ export class AppService {
     @InjectRepository(NotificationTemplateEntity)
     private readonly notificationTemplates: Repository<NotificationTemplateEntity>,
     @InjectRepository(AnalyticsEventEntity) private readonly analyticsEvents: Repository<AnalyticsEventEntity>,
+    @InjectRepository(DeviceTokenEntity) private readonly deviceTokens: Repository<DeviceTokenEntity>,
+    @InjectRepository(AuditLogEntity) private readonly auditLogs: Repository<AuditLogEntity>,
+    @InjectRepository(FeatureFlagEntity) private readonly featureFlags: Repository<FeatureFlagEntity>,
     private readonly redis: RedisService,
     private readonly logger: AppLoggerService
   ) {
@@ -52,8 +58,22 @@ export class AppService {
    */
   async getHealth(): Promise<HealthReport> {
     try {
-      const [users, adminUsers, goals, habits, activityLogs, callLogs, notificationLogs, subscriptions, notificationPreferences, notificationTemplates, analyticsEvents] =
-        await Promise.all([
+      const [
+        users,
+        adminUsers,
+        goals,
+        habits,
+        activityLogs,
+        callLogs,
+        notificationLogs,
+        subscriptions,
+        notificationPreferences,
+        notificationTemplates,
+        analyticsEvents,
+        deviceTokens,
+        auditLogs,
+        featureFlags,
+      ] = await Promise.all([
           this.users.count(),
           this.adminUsers.count(),
           this.goals.count(),
@@ -65,6 +85,9 @@ export class AppService {
           this.notificationPreferences.count(),
           this.notificationTemplates.count(),
           this.analyticsEvents.count(),
+          this.deviceTokens.count(),
+          this.auditLogs.count(),
+          this.featureFlags.count(),
         ]);
 
       const redisPingKey = 'health:ping';
@@ -90,6 +113,9 @@ export class AppService {
             notificationPreferences,
             notificationTemplates,
             analyticsEvents,
+            deviceTokens,
+            auditLogs,
+            featureFlags,
           },
         },
         redis: { connected: redisConnected },

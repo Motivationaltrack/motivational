@@ -97,3 +97,16 @@ export enum PaymentProvider {
   RAZORPAY = 'razorpay',
   STRIPE = 'stripe',
 }
+
+export enum DevicePlatform {
+  IOS = 'ios',
+  ANDROID = 'android',
+  WEB = 'web',
+}
+
+export enum AuditActorType {
+  USER = 'user',
+  ADMIN = 'admin',
+  /** Scheduler, workers, migrations — anything with no human behind it. */
+  SYSTEM = 'system',
+}

@@ -6,7 +6,10 @@ import {
   ActivityLogEntity,
   AdminUserEntity,
   AnalyticsEventEntity,
+  AuditLogEntity,
   CallLogEntity,
+  DeviceTokenEntity,
+  FeatureFlagEntity,
   GoalEntity,
   HabitEntity,
   NotificationLogEntity,
@@ -29,6 +32,9 @@ const entities = [
   NotificationPreferenceEntity,
   NotificationTemplateEntity,
   AnalyticsEventEntity,
+  DeviceTokenEntity,
+  AuditLogEntity,
+  FeatureFlagEntity,
 ];
 
 describe('AppService', () => {

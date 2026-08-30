@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, DeleteDateColumn, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { UserPlan, UserRole } from '@org/shared';
 
 /** Mirrors `users` in schema.sql — do not add columns here without a matching migration. */
@@ -7,12 +7,15 @@ export class UserEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
+  // Uniqueness comes from the partial indexes `uq_users_phone_active` /
+  // `uq_users_email_active` (live rows only), not a column-level UNIQUE — a
+  // soft-deleted account must not reserve its phone number forever.
   @Index('idx_users_phone')
-  @Column({ type: 'varchar', length: 15, unique: true })
+  @Column({ type: 'varchar', length: 15 })
   phone!: string;
 
   @Index('idx_users_email')
-  @Column({ type: 'varchar', length: 255, unique: true, nullable: true })
+  @Column({ type: 'varchar', length: 255, nullable: true })
   email!: string | null;
 
   @Column({ type: 'varchar', length: 255 })
@@ -43,8 +46,7 @@ export class UserEntity {
   @Column({ name: 'max_calls_per_day', type: 'int', default: 3 })
   maxCallsPerDay!: number;
 
-  @Column({ name: 'fcm_token', type: 'text', nullable: true })
-  fcmToken!: string | null;
+  // Push targets live in `device_tokens` (one row per device), not here.
 
   @Column({ name: 'whatsapp_number', type: 'varchar', length: 15, nullable: true })
   whatsappNumber!: string | null;
@@ -62,4 +64,11 @@ export class UserEntity {
   /** Maintained by the `set_updated_at_users` DB trigger, not by the application. */
   @Column({ name: 'updated_at', type: 'timestamptz', default: () => 'NOW()', update: false })
   updatedAt!: Date;
+
+  /**
+   * Set by account deletion. TypeORM excludes soft-deleted rows from every find
+   * automatically; pass `withDeleted: true` to see them (admin/audit views only).
+   */
+  @DeleteDateColumn({ name: 'deleted_at', type: 'timestamptz', nullable: true })
+  deletedAt!: Date | null;
 }

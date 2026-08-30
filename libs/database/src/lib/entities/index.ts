@@ -9,6 +9,9 @@ import { SubscriptionEntity } from './subscription.entity';
 import { NotificationPreferenceEntity } from './notification-preference.entity';
 import { NotificationTemplateEntity } from './notification-template.entity';
 import { AnalyticsEventEntity } from './analytics-event.entity';
+import { DeviceTokenEntity } from './device-token.entity';
+import { AuditLogEntity } from './audit-log.entity';
+import { FeatureFlagEntity } from './feature-flag.entity';
 
 export * from './user.entity';
 export * from './admin-user.entity';
@@ -21,6 +24,9 @@ export * from './subscription.entity';
 export * from './notification-preference.entity';
 export * from './notification-template.entity';
 export * from './analytics-event.entity';
+export * from './device-token.entity';
+export * from './audit-log.entity';
+export * from './feature-flag.entity';
 
 /** All entities, for `TypeOrmModule.forRootAsync` and the CLI `DataSource` — keep in sync with schema.sql's tables. */
 export const entities = [
@@ -35,4 +41,7 @@ export const entities = [
   NotificationPreferenceEntity,
   NotificationTemplateEntity,
   AnalyticsEventEntity,
+  DeviceTokenEntity,
+  AuditLogEntity,
+  FeatureFlagEntity,
 ];

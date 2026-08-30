@@ -1,4 +1,5 @@
-import { Check, Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Check, Column, CreateDateColumn,
+  DeleteDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { GoalCategory, GoalStatus } from '@org/shared';
 import { UserEntity } from './user.entity';
 
@@ -43,4 +44,8 @@ export class GoalEntity {
   /** Maintained by the `set_updated_at_goals` DB trigger. */
   @Column({ name: 'updated_at', type: 'timestamptz', default: () => 'NOW()', update: false })
   updatedAt!: Date;
+
+  /** Set when the goal is archived. Excluded from finds automatically. */
+  @DeleteDateColumn({ name: 'deleted_at', type: 'timestamptz', nullable: true })
+  deletedAt!: Date | null;
 }

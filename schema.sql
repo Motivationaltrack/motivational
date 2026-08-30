@@ -1,6 +1,6 @@
 -- ============================================================
 -- MOTIVATION & ACCOUNTABILITY PLATFORM
--- Full PostgreSQL Schema — Version 1.0
+-- Full PostgreSQL Schema — Version 1.1
 -- Run this file once on a fresh database:
 --   psql -U <user> -d <dbname> -f schema.sql
 -- ============================================================
@@ -26,6 +26,8 @@ CREATE TYPE sub_plan       AS ENUM ('premium', 'enterprise');
 CREATE TYPE sub_status     AS ENUM ('active', 'cancelled', 'expired', 'trial');
 CREATE TYPE billing_cycle  AS ENUM ('monthly', 'quarterly', 'yearly');
 CREATE TYPE payment_provider AS ENUM ('razorpay', 'stripe');
+CREATE TYPE device_platform  AS ENUM ('ios', 'android', 'web');
+CREATE TYPE audit_actor_type AS ENUM ('user', 'admin', 'system');
 
 -- ============================================================
 -- TABLE: users
@@ -33,8 +35,8 @@ CREATE TYPE payment_provider AS ENUM ('razorpay', 'stripe');
 
 CREATE TABLE users (
     id                  UUID            PRIMARY KEY DEFAULT gen_random_uuid(),
-    phone               VARCHAR(15)     NOT NULL UNIQUE,
-    email               VARCHAR(255)    UNIQUE,
+    phone               VARCHAR(15)     NOT NULL,
+    email               VARCHAR(255),
     name                VARCHAR(255)    NOT NULL,
     password_hash       VARCHAR(255),
     plan                user_plan       NOT NULL DEFAULT 'free',
@@ -44,13 +46,19 @@ CREATE TABLE users (
     call_window_start   TIME            NOT NULL DEFAULT '07:00',
     call_window_end     TIME            NOT NULL DEFAULT '21:00',
     max_calls_per_day   INT             NOT NULL DEFAULT 3,
-    fcm_token           TEXT,
     whatsapp_number     VARCHAR(15),
     timezone            VARCHAR(50)     NOT NULL DEFAULT 'Asia/Kolkata',
     is_active           BOOLEAN         NOT NULL DEFAULT TRUE,
     created_at          TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
-    updated_at          TIMESTAMPTZ     NOT NULL DEFAULT NOW()
+    updated_at          TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+    deleted_at          TIMESTAMPTZ
 );
+
+-- Uniqueness applies to live rows only, so a deleted account does not reserve
+-- its phone number forever.
+CREATE UNIQUE INDEX uq_users_phone_active ON users (phone) WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX uq_users_email_active ON users (email) WHERE deleted_at IS NULL;
+CREATE INDEX idx_users_deleted_at ON users (deleted_at) WHERE deleted_at IS NULL;
 
 CREATE INDEX idx_users_phone     ON users (phone);
 CREATE INDEX idx_users_email     ON users (email);
@@ -88,8 +96,11 @@ CREATE TABLE goals (
     call_priority   INT             NOT NULL DEFAULT 5
                         CHECK (call_priority BETWEEN 1 AND 5),
     created_at      TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
-    updated_at      TIMESTAMPTZ     NOT NULL DEFAULT NOW()
+    updated_at      TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+    deleted_at      TIMESTAMPTZ
 );
+
+CREATE INDEX idx_goals_deleted_at ON goals (deleted_at) WHERE deleted_at IS NULL;
 
 CREATE INDEX idx_goals_user_id        ON goals (user_id);
 CREATE INDEX idx_goals_user_status    ON goals (user_id, status);
@@ -114,8 +125,11 @@ CREATE TABLE habits (
     total_completions       INT             NOT NULL DEFAULT 0,
     is_active               BOOLEAN         NOT NULL DEFAULT TRUE,
     created_at              TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
-    updated_at              TIMESTAMPTZ     NOT NULL DEFAULT NOW()
+    updated_at              TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+    deleted_at              TIMESTAMPTZ
 );
+
+CREATE INDEX idx_habits_deleted_at ON habits (deleted_at) WHERE deleted_at IS NULL;
 
 CREATE INDEX idx_habits_user_id        ON habits (user_id);
 CREATE INDEX idx_habits_goal_id        ON habits (goal_id);
@@ -264,6 +278,71 @@ CREATE INDEX idx_analytics_user_id    ON analytics_events (user_id);
 CREATE INDEX idx_analytics_created_at ON analytics_events (created_at);
 CREATE INDEX idx_analytics_properties ON analytics_events USING GIN (properties);
 
+
+-- ============================================================
+-- TABLE: device_tokens
+-- One row per device install. Replaces a single users.fcm_token column,
+-- which could not express multiple devices or per-device removal.
+-- ============================================================
+
+CREATE TABLE device_tokens (
+    id            UUID            PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id       UUID            NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token         TEXT            NOT NULL,
+    platform      device_platform NOT NULL,
+    device_id     VARCHAR(255),
+    is_active     BOOLEAN         NOT NULL DEFAULT TRUE,
+    last_used_at  TIMESTAMPTZ,
+    created_at    TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+    updated_at    TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT uq_device_tokens_token UNIQUE (token)
+);
+
+CREATE INDEX idx_device_tokens_user_id ON device_tokens (user_id);
+CREATE INDEX idx_device_tokens_active  ON device_tokens (user_id, is_active);
+
+-- ============================================================
+-- TABLE: audit_logs  (append-only)
+-- ============================================================
+
+CREATE TABLE audit_logs (
+    id             BIGSERIAL        PRIMARY KEY,
+    actor_type     audit_actor_type NOT NULL,
+    -- No FK: the actor may be a user, an admin, or absent (system), and the
+    -- trail must outlive the actor.
+    actor_id       UUID,
+    action         VARCHAR(100)     NOT NULL,
+    entity_type    VARCHAR(50),
+    entity_id      VARCHAR(64),
+    metadata       JSONB            NOT NULL DEFAULT '{}',
+    ip_address     INET,
+    user_agent     TEXT,
+    correlation_id VARCHAR(64),
+    created_at     TIMESTAMPTZ      NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_audit_actor      ON audit_logs (actor_type, actor_id);
+CREATE INDEX idx_audit_action     ON audit_logs (action);
+CREATE INDEX idx_audit_entity     ON audit_logs (entity_type, entity_id);
+CREATE INDEX idx_audit_created_at ON audit_logs (created_at DESC);
+
+-- ============================================================
+-- TABLE: feature_flags
+-- ============================================================
+
+CREATE TABLE feature_flags (
+    id                 UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    key                VARCHAR(100) NOT NULL UNIQUE,
+    description        TEXT,
+    is_enabled         BOOLEAN      NOT NULL DEFAULT FALSE,
+    rollout_percentage INT          NOT NULL DEFAULT 0
+                           CHECK (rollout_percentage BETWEEN 0 AND 100),
+    metadata           JSONB        NOT NULL DEFAULT '{}',
+    created_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    updated_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+
 -- ============================================================
 -- AUTO-UPDATE updated_at TRIGGER
 -- ============================================================
@@ -302,6 +381,14 @@ CREATE TRIGGER set_updated_at_notif_templates
 
 CREATE TRIGGER set_updated_at_notif_prefs
     BEFORE UPDATE ON notification_preferences
+    FOR EACH ROW EXECUTE FUNCTION trigger_set_updated_at();
+
+CREATE TRIGGER set_updated_at_device_tokens
+    BEFORE UPDATE ON device_tokens
+    FOR EACH ROW EXECUTE FUNCTION trigger_set_updated_at();
+
+CREATE TRIGGER set_updated_at_feature_flags
+    BEFORE UPDATE ON feature_flags
     FOR EACH ROW EXECUTE FUNCTION trigger_set_updated_at();
 
 -- ============================================================

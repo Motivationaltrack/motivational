@@ -6,9 +6,13 @@ export const NOTIFICATION_SMS_ROUTING_KEY = 'notification.sms';
 export const NOTIFICATION_SENT_ROUTING_KEY = 'notification.sent';
 export const NOTIFICATION_FAILED_ROUTING_KEY = 'notification.failed';
 
+/**
+ * Carries no device token on purpose: a user may have several devices, and a
+ * token can rotate between publish and consume. notification-service resolves
+ * the user's active `device_tokens` rows at dispatch time and fans out.
+ */
 export interface NotificationPushEvent {
   userId: string;
-  fcmToken: string;
   title: string;
   body: string;
   type: NotificationType;

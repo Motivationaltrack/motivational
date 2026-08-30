@@ -6,6 +6,8 @@ import {
   ActivityLogEntity,
   AdminUserEntity,
   CallLogEntity,
+  DeviceTokenEntity,
+  FeatureFlagEntity,
   GoalEntity,
   HabitEntity,
   NotificationLogEntity,
@@ -16,6 +18,7 @@ import {
   ActivityStatus,
   BillingCycle,
   CallStatus,
+  DevicePlatform,
   GoalCategory,
   GoalStatus,
   HabitFrequency,
@@ -42,7 +45,7 @@ async function seed() {
   await AppDataSource.initialize();
 
   await AppDataSource.query(
-    'TRUNCATE TABLE analytics_events, notification_logs, call_logs, activity_logs, habits, goals, subscriptions, notification_preferences, users, admin_users RESTART IDENTITY CASCADE',
+    'TRUNCATE TABLE analytics_events, audit_logs, notification_logs, call_logs, activity_logs, device_tokens, habits, goals, subscriptions, notification_preferences, users, admin_users, feature_flags RESTART IDENTITY CASCADE',
   );
 
   const userRepo = AppDataSource.getRepository(UserEntity);
@@ -55,6 +58,8 @@ async function seed() {
   );
   const subscriptionRepo = AppDataSource.getRepository(SubscriptionEntity);
   const adminRepo = AppDataSource.getRepository(AdminUserEntity);
+  const deviceTokenRepo = AppDataSource.getRepository(DeviceTokenEntity);
+  const featureFlagRepo = AppDataSource.getRepository(FeatureFlagEntity);
 
   const daysAgo = (n: number) => {
     const d = new Date();
@@ -116,6 +121,52 @@ async function seed() {
       endsAt: new Date(new Date().setDate(new Date().getDate() + 10)),
     }),
   );
+
+  // --- Device tokens (Aisha on two devices, Rahul on one) ---
+  await deviceTokenRepo.save([
+    deviceTokenRepo.create({
+      userId: aisha.id,
+      token: 'dev-fcm-token-aisha-ios',
+      platform: DevicePlatform.IOS,
+      deviceId: 'aisha-iphone',
+      lastUsedAt: new Date(),
+    }),
+    deviceTokenRepo.create({
+      userId: aisha.id,
+      token: 'dev-fcm-token-aisha-android',
+      platform: DevicePlatform.ANDROID,
+      deviceId: 'aisha-tablet',
+      lastUsedAt: new Date(),
+    }),
+    deviceTokenRepo.create({
+      userId: rahul.id,
+      token: 'dev-fcm-token-rahul-android',
+      platform: DevicePlatform.ANDROID,
+      deviceId: 'rahul-pixel',
+      lastUsedAt: new Date(),
+    }),
+  ]);
+
+  // --- Feature flags ---
+  // Call engine defaults OFF in dev: nothing should place calls until the
+  // provider is configured and consent flows have been exercised.
+  await featureFlagRepo.save([
+    featureFlagRepo.create({
+      key: 'call_engine.enabled',
+      description: 'Master switch for outbound accountability calls.',
+      isEnabled: false,
+    }),
+    featureFlagRepo.create({
+      key: 'whatsapp_fallback.enabled',
+      description: 'Send a WhatsApp message when a call is not placed or not answered.',
+      isEnabled: true,
+    }),
+    featureFlagRepo.create({
+      key: 'ai_motivation.enabled',
+      description: 'Route motivation messages through the AI engine instead of the rule-based one.',
+      isEnabled: false,
+    }),
+  ]);
 
   // --- Goals ---
   const upsc = await goalRepo.save(
@@ -284,6 +335,8 @@ async function seed() {
   console.log('Seed complete:', {
     users: await userRepo.count(),
     adminUsers: await adminRepo.count(),
+    deviceTokens: await deviceTokenRepo.count(),
+    featureFlags: await featureFlagRepo.count(),
     goals: await goalRepo.count(),
     habits: await habitRepo.count(),
     activityLogs: await activityRepo.count(),
