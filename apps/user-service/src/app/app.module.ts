@@ -7,6 +7,7 @@ import { LoggerModule } from '@org/logger';
 import { baseEnvValidationSchema } from '@org/shared';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { AppService } from './app.service';
     TypeOrmModule.forFeature(entities),
     RedisModule,
     LoggerModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
