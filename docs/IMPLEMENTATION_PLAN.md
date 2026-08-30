@@ -36,7 +36,7 @@ Two things surfaced during Phase 2 that belong to this layer and are now fixed: 
 
 **Exit criteria:** `docker compose up` + one service boots and can run a query against every entity; migration runs clean on a fresh DB and matches `schema.sql` structurally.
 
-## Phase 2 — Authentication + Users 🔶 NEARLY DONE
+## Phase 2 — Authentication + Users ✅ DONE
 
 **Done:** `auth-service` in full (OTP issue/verify with rate limiting and attempt caps, JWT access/refresh with rotation and replay-revocation, registration folded into verification, admin email+password login), the shared `JwtAuthGuard`/`RolesGuard`/`JwtStrategy`, the response envelope and exception filter, and env validation. Verified end-to-end against live Postgres and Redis, including RBAC (403 for a user token on an admin route) and confirmation that no OTP or JWT reaches the logs.
 
@@ -46,7 +46,9 @@ Also now done:
 - **Admin login throttling** — 5 failed attempts per email per 15 minutes, checked ahead of the account lookup and bcrypt compare. Admin auth events now write audit entries.
 - **api-gateway routing** — a thin pass-through proxy for `/api/v1/auth` and `/api/v1/users`, with 503 on a refused upstream and 504 on a hung one, both verified against a live service. Auth is deliberately not enforced at the gateway; each service validates its own tokens.
 
-**Remaining:** the register → login → refresh e2e test as an automated spec. The flow itself is verified end-to-end through the gateway by script, but is not yet a committed `*-e2e` suite that CI runs.
+- **e2e suite** — 14 specs in `api-gateway-e2e` walk register → login → refresh through the gateway, covering rotation/replay-revocation, logout, RBAC and the gateway's own behaviour. The target starts all three services itself, so CI runs it unattended.
+
+**Exit criteria met:** E2E steps 1–2 from the brief pass end-to-end against real Postgres and Redis.
 
 - `auth-service`: phone+OTP flow (OTP in Redis, 5min TTL, rate-limited per `rate_limit:otp:{phone}`), JWT access tokens, refresh-token rotation (`session:{userId}` in Redis, 30d TTL), password hashing via bcrypt where applicable, admin login (separate credential path using `admin_users`).
 - `user-service`: profile CRUD, device-token (`fcm_token`) registration, timezone/call-window/notification-preference management.
@@ -196,6 +198,6 @@ Two things did not travel with the git history and were handled manually:
 
 ## Immediate next step
 
-Close out Phase 2 with the register → login → refresh e2e spec, then Phase 3 (Goals + Habits).
+Phase 3 (Goals + Habits).
 
 Neither carries product ambiguity — the schema and the auth contracts already settle it — so they proceed without further check-ins. Where a later phase hits a genuine ambiguity not already resolved in the audit, it'll be flagged inline with a recommendation rather than blocking.
