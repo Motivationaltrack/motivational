@@ -1,5 +1,6 @@
 const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin');
 const { join } = require('path');
+const { SwcTargetPlugin } = require('@org/webpack-tools');
 
 module.exports = {
   output: {
@@ -21,5 +22,8 @@ module.exports = {
       generatePackageJson: false,
       sourceMap: true,
     }),
+    // Must come after NxAppWebpackPlugin: it patches the swc-loader rule that
+    // plugin installs, which otherwise silently downlevels to ES5.
+    new SwcTargetPlugin('es2022'),
   ],
 };

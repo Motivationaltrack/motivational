@@ -1,0 +1,11 @@
+{
+  "name": "@org/webpack-tools",
+  "version": "0.0.1",
+  "private": true,
+  "main": "index.js",
+  "description": "Build-time webpack helpers shared by every service.",
+  "nx": {
+    "name": "webpack-tools",
+    "targets": {}
+  }
+}
