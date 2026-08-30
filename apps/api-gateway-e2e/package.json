@@ -9,12 +9,15 @@
       "auth-service",
       "user-service",
       "goal-service",
-      "habit-service"
+      "habit-service",
+      "scheduler-service"
     ],
     "targets": {
       "e2e": {
         "executor": "@nx/jest:jest",
-        "outputs": ["{projectRoot}/test-output/jest/coverage"],
+        "outputs": [
+          "{projectRoot}/test-output/jest/coverage"
+        ],
         "options": {
           "jestConfig": "apps/api-gateway-e2e/jest.config.cts",
           "passWithNoTests": true
@@ -25,7 +28,8 @@
           "auth-service:serve",
           "user-service:serve",
           "goal-service:serve",
-          "habit-service:serve"
+          "habit-service:serve",
+          "scheduler-service:serve"
         ]
       }
     }

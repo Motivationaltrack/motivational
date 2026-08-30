@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { RabbitMQModule as GolevelupRabbitMQModule } from '@golevelup/nestjs-rabbitmq';
+import { LoggerModule } from '@org/logger';
 import { EXCHANGES, EXCHANGE_TYPES } from './rabbitmq.constants';
+import { EventPublisher } from './event-publisher.service';
 
 /**
  * Declares the exchange topology centrally; individual services declare their
@@ -12,6 +14,7 @@ import { EXCHANGES, EXCHANGE_TYPES } from './rabbitmq.constants';
 @Module({
   imports: [
     ConfigModule,
+    LoggerModule,
     GolevelupRabbitMQModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -25,6 +28,7 @@ import { EXCHANGES, EXCHANGE_TYPES } from './rabbitmq.constants';
       }),
     }),
   ],
-  exports: [GolevelupRabbitMQModule],
+  providers: [EventPublisher],
+  exports: [GolevelupRabbitMQModule, EventPublisher],
 })
 export class RabbitmqModule {}

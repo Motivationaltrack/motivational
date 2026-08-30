@@ -228,6 +228,7 @@ describe('auth flow through the gateway', () => {
         'auth-service',
         'goal-service',
         'habit-service',
+        'scheduler-service',
         'user-service',
       ]);
       expect(res.data.data.upstreams.every((u) => u.reachable)).toBe(true);

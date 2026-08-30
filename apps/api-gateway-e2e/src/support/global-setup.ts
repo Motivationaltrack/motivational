@@ -15,6 +15,10 @@ const REQUIRED_PORTS = [
   { name: 'user-service', port: Number(process.env.USER_SERVICE_PORT ?? 3002) },
   { name: 'goal-service', port: Number(process.env.GOAL_SERVICE_PORT ?? 3003) },
   { name: 'habit-service', port: Number(process.env.HABIT_SERVICE_PORT ?? 3004) },
+  {
+    name: 'scheduler-service',
+    port: Number(process.env.SCHEDULER_SERVICE_PORT ?? 3005),
+  },
 ];
 
 module.exports = async function () {

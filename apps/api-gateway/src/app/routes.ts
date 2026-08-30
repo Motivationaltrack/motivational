@@ -43,4 +43,9 @@ export const SERVICE_ROUTES: ServiceRoute[] = [
     name: 'habit-service',
     target: upstream('HABIT_SERVICE_URL', 3004),
   },
+  {
+    prefix: '/api/v1/scheduler',
+    name: 'scheduler-service',
+    target: upstream('SCHEDULER_SERVICE_URL', 3005),
+  },
 ];
