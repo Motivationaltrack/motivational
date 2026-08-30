@@ -2,7 +2,7 @@
 
 Documents endpoints that are **implemented and verified**, not planned ones. Grows one phase at a time; see `docs/IMPLEMENTATION_PLAN.md` for what is still to come.
 
-Currently implemented: **auth-service** (Phase 2) and the per-service health probe.
+Currently implemented: **api-gateway**, **auth-service** and **user-service** (Phase 2), plus the per-service health probe.
 
 ---
 
@@ -10,7 +10,21 @@ Currently implemented: **auth-service** (Phase 2) and the per-service health pro
 
 ### Base path
 
-Every service mounts under `/api/v1`. In local development services are reached directly (auth-service on `:3001`); once api-gateway is implemented (Phase 2's routing task) clients address the gateway instead and the paths below are unchanged.
+Every service mounts under `/api/v1`. **Clients address the gateway on `:3000`**, which forwards each prefix to the service that owns it; the paths below are identical either way. Services also remain individually reachable in local development (auth-service `:3001`, user-service `:3002`), which is what the per-service Swagger pages document.
+
+| Prefix           | Service        | Direct port |
+| ---------------- | -------------- | ----------- |
+| `/api/v1/auth`   | auth-service   | 3001        |
+| `/api/v1/users`  | user-service   | 3002        |
+
+The gateway forwards method, path, query, headers and body unchanged and streams the response straight back — it never re-envelopes a response or validates a DTO. It does **not** enforce authentication: each service validates its own tokens, so a service is safe even if reached without passing through the gateway.
+
+Two failures originate at the gateway rather than a service:
+
+| Condition                                  | Status | `error.code`          |
+| ------------------------------------------ | ------ | --------------------- |
+| Upstream refused the connection            | 503    | `SERVICE_UNAVAILABLE` |
+| Upstream accepted but did not respond (25s) | 504    | `GATEWAY_TIMEOUT`     |
 
 Interactive Swagger for a running service: `http://localhost:<port>/api/docs`.
 
@@ -64,6 +78,19 @@ Unauthenticated. Present on every bootstrapped service. Returns raw JSON (no env
 ```
 
 `status` is `degraded` when Postgres or Redis is unreachable. The endpoint still answers 200 while degraded — it reports dependency state rather than failing, so a load balancer can distinguish "process is up but Redis is down" from "process is gone". user-service additionally returns a `tableCounts` map covering every entity.
+
+**On the gateway** the same path reports reachability of each routed service instead, since the gateway holds no database or queue of its own:
+
+```json
+{
+  "status": "ok",
+  "service": "api-gateway",
+  "upstreams": [
+    { "name": "auth-service", "prefix": "/api/v1/auth", "reachable": true, "status": 200 },
+    { "name": "user-service", "prefix": "/api/v1/users", "reachable": true, "status": 200 }
+  ]
+}
+```
 
 ---
 
@@ -172,6 +199,8 @@ Returns the same token body as `otp/verify`. `role` in the access token is `admi
 
 Unknown emails are compared against a dummy hash so response time does not reveal which addresses are registered, and both cases return the same `"Invalid credentials"` 401. A deactivated admin gets the same response.
 
+**Rate limited: 5 failed attempts per email per 15 minutes**, then 429 until the window expires — including for the correct password, so a lockout cannot be probed around. The check runs ahead of the account lookup and the bcrypt compare, so a locked account cannot be used to burn CPU either. Only a successful login clears the counter; otherwise an attacker holding one valid account could reset another's lockout by interleaving logins.
+
 Local dev credentials come from `npm run seed` (`admin@motivation.local`, password from `SEED_ADMIN_PASSWORD`, default `dev-admin-password`).
 
 ### `POST /api/v1/auth/admin/logout`
@@ -180,12 +209,75 @@ Requires `Authorization` **and** a role of `admin` or `super_admin`. Returns 204
 
 ---
 
+## Users
+
+All routes require `Authorization: Bearer <accessToken>` and are scoped to the caller's own account. There is **no user-id path parameter** anywhere in this section — the subject is always the token's owner, so one user cannot address another's data. Cross-user reads belong to the admin API (Phase 11).
+
+### `GET /api/v1/users/me`
+
+The caller's profile: `id`, `phone`, `email`, `name`, `plan`, `role`, `whatsappNumber`, `timezone`, `isActive`, `createdAt`.
+
+The response is assembled field by field rather than serialized from the entity, so a column added to `users` later cannot leak into the API just by existing. `passwordHash` is never present.
+
+### `PATCH /api/v1/users/me`
+
+```json
+{ "name": "Aisha Sharma", "email": "aisha@example.com", "timezone": "Asia/Kolkata", "whatsappNumber": "+919810000001" }
+```
+
+Every field optional. `timezone` is validated against the runtime's ICU database, not a regex — a well-formed but unknown zone like `Foo/Bar` is a 400 here rather than an exception inside the scheduler later. A duplicate email returns 409 (uniqueness is enforced over live rows only).
+
+### `DELETE /api/v1/users/me`
+
+Soft-deletes the account, deactivates its push tokens and revokes the Redis session. Returns 204.
+
+Soft rather than hard deletion because `activity_logs`, `call_logs` and `audit_logs` must outlive the account. The phone and email uniqueness indexes cover live rows only, so **the phone is immediately free for re-registration**. A token issued before deletion resolves to 404, not 500.
+
+### `GET` / `PUT /api/v1/users/me/call-settings`
+
+```json
+{ "callOptIn": true, "callWindowStart": "08:00", "callWindowEnd": "20:00", "maxCallsPerDay": 2 }
+```
+
+Returns `callOptIn`, `callOptInAt`, `callWindowStart`, `callWindowEnd`, `maxCallsPerDay`, `timezone`.
+
+- Toggling `callOptIn` stamps `callOptInAt`, or clears it on opt-out. This is the consent record the call engine's eligibility gate reads; nothing else writes it. Re-sending the same value does not re-stamp it.
+- The call window **may not wrap midnight** (400). A wrapping window would authorize 03:00 accountability calls, against the product's "correct behaviour, never harass" position. Quiet hours, below, may wrap.
+- `maxCallsPerDay` is capped at 10 regardless of plan.
+- Times accept `HH:MM` or `HH:MM:SS` and are returned as `HH:MM:SS`. A partial update is validated against the stored value of the other half.
+
+### `GET` / `PUT /api/v1/users/me/notification-preferences`
+
+```json
+{ "pushEnabled": true, "whatsappEnabled": false, "smsEnabled": false, "quietHoursStart": "22:00", "quietHoursEnd": "07:00" }
+```
+
+The row is created lazily with defaults on first read. Quiet hours **may** wrap midnight (22:00–07:00 is the normal case). Both halves must be set together or both cleared with `null` — half a window is a 400, since the notification policy would have no window to test.
+
+### `GET /api/v1/users/me/device-tokens`
+
+The caller's registered push devices. **Only the last 4 characters of each token are returned** (`tokenSuffix`) — the token is a delivery credential and appears in no response, log or audit entry.
+
+### `POST /api/v1/users/me/device-tokens`
+
+```json
+{ "token": "fcm-token-abc123", "platform": "android", "deviceId": "pixel-8-a1b2c3" }
+```
+
+`platform` is `ios` | `android` | `web`. Idempotent: `device_tokens.token` is globally unique, so re-registering the same token updates that row rather than duplicating, reactivates one previously marked invalid, and reassigns a device handed to a different user.
+
+### `DELETE /api/v1/users/me/device-tokens/:id`
+
+Deactivates one device (single-device logout). Returns 204, and 404 if the token is not the caller's — one user cannot unregister another's device. Idempotent: repeat deletes return 204 without emitting a second audit entry.
+
+---
+
 ## Error codes
 
-`error.code` is the HTTP status name — `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `INTERNAL_SERVER_ERROR`. `error.message` is safe to surface to users. Unexpected errors are logged with a stack trace server-side but return a generic message, so internals are never leaked to the client.
+`error.code` is the HTTP status name — `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `INTERNAL_SERVER_ERROR` — plus `SERVICE_UNAVAILABLE` and `GATEWAY_TIMEOUT` from the gateway. `error.message` is safe to surface to users. Unexpected errors are logged with a stack trace server-side but return a generic message, so internals are never leaked to the client.
 
 ---
 
 ## Not yet implemented
 
-Users, goals, habits, activity logging, streaks, notifications, calls, subscriptions, analytics and the api-gateway routes have no endpoints yet. This file gets a section per phase as each lands.
+Goals, habits, activity logging, streaks, notifications, calls, subscriptions and analytics have no endpoints yet. This file gets a section per phase as each lands.

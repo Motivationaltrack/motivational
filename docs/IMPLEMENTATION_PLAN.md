@@ -36,11 +36,17 @@ Two things surfaced during Phase 2 that belong to this layer and are now fixed: 
 
 **Exit criteria:** `docker compose up` + one service boots and can run a query against every entity; migration runs clean on a fresh DB and matches `schema.sql` structurally.
 
-## Phase 2 — Authentication + Users 🔶 IN PROGRESS
+## Phase 2 — Authentication + Users 🔶 NEARLY DONE
 
-**Done:** `auth-service` in full (OTP issue/verify with rate limiting and attempt caps, JWT access/refresh with rotation and replay-revocation, registration folded into verification, admin email+password login), the shared `JwtAuthGuard`/`RolesGuard`/`JwtStrategy`, the response envelope and exception filter, env validation, and 34 unit tests. Verified end-to-end against live Postgres and Redis, including RBAC (403 for a user token on an admin route) and confirmation that no OTP or JWT reaches the logs. Endpoints documented in `docs/API.md`.
+**Done:** `auth-service` in full (OTP issue/verify with rate limiting and attempt caps, JWT access/refresh with rotation and replay-revocation, registration folded into verification, admin email+password login), the shared `JwtAuthGuard`/`RolesGuard`/`JwtStrategy`, the response envelope and exception filter, and env validation. Verified end-to-end against live Postgres and Redis, including RBAC (403 for a user token on an admin route) and confirmation that no OTP or JWT reaches the logs.
 
-**Remaining:** `user-service` domain logic (profile CRUD, `fcm_token` registration, timezone/call-window/notification preferences) — it currently exposes only `/health`; api-gateway routing; login-attempt throttling for the admin password path (OTP paths are already throttled); and the register → login → refresh e2e test.
+Also now done:
+
+- **`user-service` domain logic** — profile read/update/delete, call settings, notification preferences and device-token registration under `/api/v1/users/me`. No user-id path parameter anywhere, so horizontal privilege escalation is structurally impossible. 26 live endpoint checks pass against real Postgres and Redis, covering cross-user isolation and re-registration after soft delete.
+- **Admin login throttling** — 5 failed attempts per email per 15 minutes, checked ahead of the account lookup and bcrypt compare. Admin auth events now write audit entries.
+- **api-gateway routing** — a thin pass-through proxy for `/api/v1/auth` and `/api/v1/users`, with 503 on a refused upstream and 504 on a hung one, both verified against a live service. Auth is deliberately not enforced at the gateway; each service validates its own tokens.
+
+**Remaining:** the register → login → refresh e2e test as an automated spec. The flow itself is verified end-to-end through the gateway by script, but is not yet a committed `*-e2e` suite that CI runs.
 
 - `auth-service`: phone+OTP flow (OTP in Redis, 5min TTL, rate-limited per `rate_limit:otp:{phone}`), JWT access tokens, refresh-token rotation (`session:{userId}` in Redis, 30d TTL), password hashing via bcrypt where applicable, admin login (separate credential path using `admin_users`).
 - `user-service`: profile CRUD, device-token (`fcm_token`) registration, timezone/call-window/notification-preference management.
@@ -179,8 +185,17 @@ Two things surfaced during Phase 2 that belong to this layer and are now fixed: 
 
 A phase is not done because code compiles. It's done when: the exit criteria above are met, tests for that phase pass, CI (`nx run-many -t lint test build typecheck e2e-ci`) is green, and the relevant doc is updated to match reality. The project overall is not declared complete until every item in the brief's own §40 completion checklist is true — that checklist is not repeated here since it's already explicit in the brief.
 
+## Repository location
+
+The project was consolidated into `/Users/sasha97/Documents/TRACKER/motivation-platform` on 2026-08-30, by fast-forwarding it from the previously-active copy at `own project/motivational` — so full history is preserved and that copy is now retired (left in place, untouched, as a backup).
+
+Two things did not travel with the git history and were handled manually:
+
+- `.env` is gitignored. It was copied across; the pre-existing one is kept as `.env.pre-migration.bak`. It holds placeholders only, identical to `.env.example`.
+- The compose project name differs between the two copies, so this repo's Postgres volume is `motivation-platform_postgres_data`. It still held a stale Jun-2026 schema that had been applied by running `schema.sql` directly, leaving an empty `migrations` table — migrations failed with `type "user_plan" already exists`. Resolved by dumping it to scratch, then `DROP SCHEMA public CASCADE` followed by `migration:run` and `seed`.
+
 ## Immediate next step
 
-Finish Phase 2: `user-service` domain logic, api-gateway routing, admin login throttling, and the register → login → refresh e2e test. Then Phase 3.
+Close out Phase 2 with the register → login → refresh e2e spec, then Phase 3 (Goals + Habits).
 
-None of that carries product ambiguity — the schema and the auth contracts already settle it — so it proceeds without further check-ins. Where a later phase hits a genuine ambiguity not already resolved in the audit, it'll be flagged inline with a recommendation rather than blocking.
+Neither carries product ambiguity — the schema and the auth contracts already settle it — so they proceed without further check-ins. Where a later phase hits a genuine ambiguity not already resolved in the audit, it'll be flagged inline with a recommendation rather than blocking.
