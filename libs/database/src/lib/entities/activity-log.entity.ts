@@ -41,6 +41,18 @@ export class ActivityLogEntity {
   @Column({ type: 'text', nullable: true })
   notes!: string | null;
 
+  /**
+   * How the completion felt, 1 (worst) to 5 (best); null when not recorded.
+   * An ordinal smallint rather than an enum so `AVG(mood)` and trend charts stay
+   * straightforward — enforced by `chk_activity_mood`.
+   */
+  @Column({ type: 'smallint', nullable: true })
+  mood!: number | null;
+
+  /** Evidence of completion, for habits where proof is expected. */
+  @Column({ name: 'proof_url', type: 'text', nullable: true })
+  proofUrl!: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 }

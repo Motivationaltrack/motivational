@@ -7,6 +7,7 @@ import { baseEnvValidationSchema } from '@org/shared';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { HabitsModule } from './habits/habits.module';
+import { ActivityModule } from './activity/activity.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { HabitsModule } from './habits/habits.module';
     RedisModule,
     LoggerModule,
     HabitsModule,
+    ActivityModule,
   ],
   controllers: [AppController],
   providers: [AppService],
