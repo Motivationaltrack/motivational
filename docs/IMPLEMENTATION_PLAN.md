@@ -59,7 +59,30 @@ Also now done:
 
 **Exit criteria:** E2E steps 1–2 from the brief's flow (register, login) pass end-to-end against real Postgres/Redis.
 
-## Phase 3 — Goals + Habits
+## Phase 3 — Goals + Habits ✅ DONE
+
+Both services are implemented behind the gateway, with 59 unit tests and 29 e2e
+specs. Decisions worth recording:
+
+- **`completed` is a terminal goal status.** Reopening one would corrupt
+  completion-rate and streak analytics. `abandoned` is reversible, which
+  distorts nothing. Transitions live in one table, not scattered conditionals.
+- **Status is not settable through `PATCH`** — only the dedicated transition
+  routes, so the rules cannot be bypassed.
+- **`customDays` is rejected, not ignored, on non-custom frequencies.** Storing
+  days alongside `daily` would give the scheduler two contradictory sources of
+  truth. On update the pair is validated against the *resulting* state.
+- **Sort fields are an allow-list** mapped server-side to columns, so no client
+  value reaches a column name.
+- Habits cannot be attached to a completed goal, and cannot be moved between
+  goals (it would orphan activity history from the goal it was recorded against).
+
+A build defect surfaced here and was fixed at the cause: Nx's swc-loader rule
+carries no `jsc.target`, so app code was silently compiled to ES5 while `libs/*`
+stayed ES2022 classes, breaking any app class that extends a lib class. See
+`packages/webpack-tools/swc-target-plugin.js`.
+
+### Original scope
 
 - `goal-service`: CRUD, `call_priority` auto-derived from `category` via the centralized priority map in `libs/shared` (Addiction=1 → Exam=2 → Sports=3 → Fitness=4 → General=5), status transitions (active/paused/completed/abandoned), ownership enforcement (a user can only touch their own goals).
 - `habit-service`: CRUD scoped to a goal, `frequency`/`custom_days`/`scheduled_time`/`reminder_offset_mins` validation (e.g. `custom_days` required and non-empty iff `frequency = 'custom'`).
@@ -198,6 +221,6 @@ Two things did not travel with the git history and were handled manually:
 
 ## Immediate next step
 
-Phase 3 (Goals + Habits).
+Phase 4 (Activity Logging + Streaks).
 
 Neither carries product ambiguity — the schema and the auth contracts already settle it — so they proceed without further check-ins. Where a later phase hits a genuine ambiguity not already resolved in the audit, it'll be flagged inline with a recommendation rather than blocking.

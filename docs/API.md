@@ -2,7 +2,7 @@
 
 Documents endpoints that are **implemented and verified**, not planned ones. Grows one phase at a time; see `docs/IMPLEMENTATION_PLAN.md` for what is still to come.
 
-Currently implemented: **api-gateway**, **auth-service** and **user-service** (Phase 2), plus the per-service health probe.
+Currently implemented: **api-gateway**, **auth-service** and **user-service** (Phase 2), **goal-service** and **habit-service** (Phase 3), plus the per-service health probe.
 
 ---
 
@@ -16,6 +16,8 @@ Every service mounts under `/api/v1`. **Clients address the gateway on `:3000`**
 | ---------------- | -------------- | ----------- |
 | `/api/v1/auth`   | auth-service   | 3001        |
 | `/api/v1/users`  | user-service   | 3002        |
+| `/api/v1/goals`  | goal-service   | 3003        |
+| `/api/v1/habits` | habit-service  | 3004        |
 
 The gateway forwards method, path, query, headers and body unchanged and streams the response straight back — it never re-envelopes a response or validates a DTO. It does **not** enforce authentication: each service validates its own tokens, so a service is safe even if reached without passing through the gateway.
 
@@ -272,6 +274,143 @@ Deactivates one device (single-device logout). Returns 204, and 404 if the token
 
 ---
 
+## Listing conventions
+
+Every list endpoint shares one query contract and returns a paginated envelope.
+
+| Param       | Default | Notes                                                |
+| ----------- | ------- | ---------------------------------------------------- |
+| `page`      | 1       |                                                      |
+| `limit`     | 20      | Capped at 100 — an unbounded page cannot be requested |
+| `sortBy`    | varies  | Allow-listed property name only                      |
+| `sortOrder` | varies  | `ASC` or `DESC`                                      |
+
+`sortBy` is matched against a server-side allow-list and mapped to a column, so
+no client-supplied value ever reaches a column name. Anything outside the list
+is a 400, not a silently-ignored parameter.
+
+```json
+{
+  "success": true,
+  "data": [],
+  "meta": { "page": 1, "limit": 20, "total": 45, "totalPages": 3 },
+  "requestId": "…"
+}
+```
+
+---
+
+## Goals
+
+All routes require a bearer token. A goal is resolved by id **and** the caller's
+user id, so another user's goal is a 404 rather than a 403 — the API never
+confirms that someone else's goal id exists.
+
+### `POST /api/v1/goals`
+
+```json
+{ "title": "Crack UPSC 2027", "category": "exam", "targetDate": "2027-06-01" }
+```
+
+`category` is one of `exam`, `fitness`, `addiction`, `habit`, `sports`. The goal
+starts `active`, and `targetDate` may not be in the past (today is allowed).
+
+**`callPriority` is derived from the category, never supplied.** It drives
+accountability priority and is re-derived whenever the category changes:
+
+| Category   | Priority |
+| ---------- | -------- |
+| addiction  | 1        |
+| exam       | 2        |
+| sports     | 3        |
+| fitness    | 4        |
+| habit      | 5        |
+
+### `GET /api/v1/goals`
+
+Paginated. Filters: `status`, `category`, `includeArchived`. Sort fields:
+`createdAt` (default), `targetDate`, `callPriority`, `title`.
+
+### `GET` / `PATCH /api/v1/goals/:id`
+
+`PATCH` accepts `title`, `description`, `category`, `targetDate`. **`status` is
+deliberately not settable here** — it moves through the transition routes below,
+which enforce the legal moves.
+
+### `POST /api/v1/goals/:id/{pause|resume|complete|abandon}`
+
+| From        | May move to                          |
+| ----------- | ------------------------------------ |
+| `active`    | `paused`, `completed`, `abandoned`   |
+| `paused`    | `active`, `completed`, `abandoned`   |
+| `completed` | — (terminal)                         |
+| `abandoned` | `active`                             |
+
+`completed` is terminal because reopening a goal would corrupt completion-rate
+and streak analytics. `abandoned` is reversible via `resume` — returning to a
+goal you gave up on distorts nothing. An illegal move is a 400; re-applying the
+current status is a no-op, so a retried request is safe.
+
+### `DELETE /api/v1/goals/:id`
+
+Archives the goal (soft delete), returning 204. Habits and activity history are
+preserved, and the goal is still visible via `?includeArchived=true`.
+
+---
+
+## Habits
+
+### `POST /api/v1/habits`
+
+```json
+{
+  "goalId": "…",
+  "title": "Study 4 hours",
+  "frequency": "custom",
+  "customDays": [1, 3, 5],
+  "scheduledTime": "06:00",
+  "reminderOffsetMins": 30
+}
+```
+
+The goal must be the caller's, and must not be `completed` — adding a habit to a
+finished goal would create work that can be missed against something already
+done.
+
+`frequency` is `daily` | `weekdays` | `weekends` | `custom`. **`customDays` is
+required and non-empty when frequency is `custom`, and rejected otherwise** —
+storing days alongside `daily` would leave the scheduler two contradictory
+sources of truth, so it is a 400 rather than silently dropped. Days are
+`0=Sunday..6=Saturday` and are stored sorted.
+
+`scheduledTime` accepts `HH:MM` or `HH:MM:SS` and is returned as `HH:MM:SS`.
+`reminderOffsetMins` is capped at 1440 (24h); beyond that the reminder would
+land on the previous day.
+
+### `GET /api/v1/habits`
+
+Paginated. Filters: `goalId`, `isActive`, `includeArchived`. Sort fields:
+`scheduledTime` (default), `createdAt`, `title`, `currentStreak`. Filtering by a
+goal that is not the caller's is a 404.
+
+### `PATCH /api/v1/habits/:id`
+
+Frequency and `customDays` are validated together against the **resulting**
+state, so changing one without the other cannot leave an inconsistent pair.
+Switching away from `custom` clears the days rather than failing on values the
+caller never restated; supplying days explicitly alongside a non-custom
+frequency is still a 400.
+
+`isActive: false` pauses tracking (the habit is not scheduled and cannot be
+missed) without archiving it. `goalId` is not updatable — moving a habit between
+goals would orphan its activity history from the goal it was recorded against.
+
+### `DELETE /api/v1/habits/:id`
+
+Archives the habit (soft delete), returning 204. Activity history is preserved.
+
+---
+
 ## Error codes
 
 `error.code` is the HTTP status name — `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `INTERNAL_SERVER_ERROR` — plus `SERVICE_UNAVAILABLE` and `GATEWAY_TIMEOUT` from the gateway. `error.message` is safe to surface to users. Unexpected errors are logged with a stack trace server-side but return a generic message, so internals are never leaked to the client.
@@ -280,4 +419,4 @@ Deactivates one device (single-device logout). Returns 204, and 404 if the token
 
 ## Not yet implemented
 
-Goals, habits, activity logging, streaks, notifications, calls, subscriptions and analytics have no endpoints yet. This file gets a section per phase as each lands.
+Activity logging, streaks, notifications, calls, subscriptions and analytics have no endpoints yet. This file gets a section per phase as each lands.
